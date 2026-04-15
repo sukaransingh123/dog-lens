@@ -1,0 +1,13 @@
+venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+
+.qodo/
+
+database/doglens.db
+static/uploads/*
+!static/uploads/.gitkeep
+data/stanford_dogs/
+
+/{database,templates,static/

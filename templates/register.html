@@ -1,0 +1,489 @@
+{% extends "base.html" %}
+{% block title %}Register — DogLens{% endblock %}
+{% block extra_css %}
+<style>
+.auth-shell {
+  position: relative;
+  min-height: calc(100vh - 176px);
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 3rem;
+}
+.auth-shell::before,
+.auth-shell::after {
+  content: '';
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+  filter: blur(12px);
+}
+.auth-shell::before {
+  width: 380px;
+  height: 380px;
+  top: 4%;
+  right: -8%;
+  background: radial-gradient(circle, rgba(89, 199, 255, 0.18), transparent 68%);
+  animation: drift 10s ease-in-out infinite;
+}
+.auth-shell::after {
+  width: 300px;
+  height: 300px;
+  left: -6%;
+  bottom: 5%;
+  background: radial-gradient(circle, rgba(142, 243, 255, 0.14), transparent 70%);
+  animation: drift 13s ease-in-out infinite reverse;
+}
+.auth-grid {
+  display: grid;
+  grid-template-columns: .92fr 1.08fr;
+  gap: 1.5rem;
+}
+.auth-visual,
+.auth-card {
+  min-height: 720px;
+}
+.auth-visual {
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.auth-badge {
+  width: fit-content;
+  padding: .55rem .95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(128, 197, 255, 0.2);
+  background: rgba(89, 199, 255, 0.08);
+  color: var(--accent3);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  font-size: .72rem;
+  font-weight: 700;
+}
+.auth-copy h1 {
+  margin-top: 1.2rem;
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(2.5rem, 5vw, 4.2rem);
+  text-transform: uppercase;
+  line-height: 1;
+  letter-spacing: .05em;
+}
+.auth-copy h1 span {
+  display: block;
+  color: var(--accent3);
+}
+.auth-copy p {
+  margin-top: 1rem;
+  max-width: 32rem;
+  color: #abc4de;
+  line-height: 1.75;
+}
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .85rem;
+  margin-top: 2rem;
+}
+.metric-card {
+  padding: 1rem;
+  border-radius: 20px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(128, 197, 255, 0.12);
+}
+.metric-card strong {
+  display: block;
+  font-size: 1.2rem;
+  color: var(--accent3);
+  margin-bottom: .35rem;
+}
+.metric-card span {
+  color: var(--muted);
+  font-size: .84rem;
+  line-height: 1.55;
+}
+.blueprint {
+  position: relative;
+  margin-top: 2rem;
+  min-height: 260px;
+  border-radius: 28px;
+  overflow: hidden;
+  border: 1px solid rgba(128, 197, 255, 0.18);
+  background:
+    linear-gradient(160deg, rgba(8, 28, 51, 0.92), rgba(4, 13, 27, 0.78)),
+    rgba(5, 14, 28, 0.8);
+}
+.blueprint::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.blueprint::after {
+  content: '';
+  position: absolute;
+  inset: 12% 18%;
+  border: 1px solid rgba(142, 243, 255, 0.16);
+  border-radius: 24px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.02), 0 0 44px rgba(89, 199, 255, .12);
+}
+.blueprint-lines span {
+  position: absolute;
+  background: linear-gradient(90deg, transparent, rgba(142, 243, 255, 0.8), transparent);
+  box-shadow: 0 0 18px rgba(142, 243, 255, 0.45);
+}
+.blueprint-lines span:nth-child(1) {
+  top: 24%;
+  left: 8%;
+  width: 58%;
+  height: 1px;
+  animation: beam 4s linear infinite;
+}
+.blueprint-lines span:nth-child(2) {
+  bottom: 28%;
+  right: 12%;
+  width: 42%;
+  height: 1px;
+  animation: beam 5s linear infinite reverse;
+}
+.blueprint-lines span:nth-child(3) {
+  left: 20%;
+  top: 16%;
+  width: 1px;
+  height: 62%;
+  background: linear-gradient(180deg, transparent, rgba(89, 199, 255, 0.8), transparent);
+  animation: beamY 4.8s linear infinite;
+}
+.blueprint-node {
+  position: absolute;
+  width: 110px;
+  padding: .8rem;
+  border-radius: 18px;
+  background: rgba(3, 14, 27, 0.8);
+  border: 1px solid rgba(128, 197, 255, 0.18);
+  color: var(--text);
+  font-size: .78rem;
+  line-height: 1.5;
+}
+.blueprint-node strong {
+  display: block;
+  color: var(--accent3);
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .11em;
+  margin-bottom: .35rem;
+}
+.blueprint-node.node-a { top: 16%; left: 10%; }
+.blueprint-node.node-b { top: 52%; right: 10%; }
+.blueprint-node.node-c { bottom: 10%; left: 38%; }
+.auth-card {
+  padding: 2rem;
+  display: flex;
+  align-items: center;
+}
+.auth-form-wrap {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  margin-bottom: 1rem;
+  color: var(--accent3);
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  font-size: .75rem;
+  font-weight: 700;
+}
+.eyebrow::before {
+  content: '';
+  width: 42px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent3));
+}
+.auth-form-wrap h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 2rem;
+  line-height: 1.12;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.auth-form-wrap p {
+  margin-top: .75rem;
+  color: var(--muted);
+  line-height: 1.75;
+}
+.top-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .85rem;
+  margin-top: 1.7rem;
+}
+.field {
+  margin-bottom: .95rem;
+}
+.field label {
+  display: block;
+  margin-bottom: .52rem;
+  color: #b8cfe5;
+  font-size: .78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+.field input {
+  width: 100%;
+  padding: 1rem 1.05rem;
+  border-radius: 18px;
+  border: 1px solid rgba(128, 197, 255, 0.16);
+  background: rgba(4, 16, 31, 0.72);
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: .96rem;
+  outline: none;
+  transition: border-color .24s ease, box-shadow .24s ease, transform .24s ease, background .24s ease;
+}
+.field input::placeholder {
+  color: #68829f;
+}
+.field input:focus {
+  border-color: rgba(142, 243, 255, 0.38);
+  background: rgba(7, 22, 40, 0.86);
+  box-shadow: 0 0 0 4px rgba(89, 199, 255, 0.08), 0 18px 40px rgba(2, 7, 17, 0.24);
+  transform: translateY(-1px);
+}
+.strength-shell {
+  margin-top: .55rem;
+  padding: .75rem .85rem;
+  border-radius: 16px;
+  background: rgba(89, 199, 255, 0.05);
+  border: 1px solid rgba(89, 199, 255, 0.12);
+}
+.strength-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+}
+.strength-meta span {
+  font-size: .8rem;
+  color: var(--muted);
+}
+.strength-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.06);
+  overflow: hidden;
+  margin-top: .7rem;
+}
+.strength-bar {
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #4baaff, #8ef3ff);
+  transition: width .35s ease, background .35s ease;
+  box-shadow: 0 0 18px rgba(89, 199, 255, 0.35);
+}
+.strength-hints {
+  display: flex;
+  gap: .45rem;
+  flex-wrap: wrap;
+  margin-top: .75rem;
+}
+.strength-hints span {
+  padding: .36rem .58rem;
+  border-radius: 999px;
+  border: 1px solid rgba(128, 197, 255, 0.12);
+  background: rgba(255,255,255,.03);
+  color: var(--muted);
+  font-size: .73rem;
+}
+.field-note {
+  margin-top: .45rem;
+  color: var(--muted);
+  font-size: .8rem;
+}
+.btn-full {
+  width: 100%;
+  justify-content: center;
+  padding: 1rem 1.25rem;
+  margin-top: .45rem;
+}
+.alt-link {
+  margin-top: 1.15rem;
+  text-align: center;
+  color: var(--muted);
+}
+.alt-link a {
+  color: var(--accent3);
+  text-decoration: none;
+  font-weight: 700;
+}
+.microcopy {
+  margin-top: 1rem;
+  text-align: center;
+  color: #7e97b2;
+  font-size: .8rem;
+  line-height: 1.7;
+}
+@keyframes drift {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-22px); }
+}
+@keyframes beam {
+  0% { transform: translateX(-18px); opacity: .4; }
+  50% { opacity: 1; }
+  100% { transform: translateX(18px); opacity: .4; }
+}
+@keyframes beamY {
+  0% { transform: translateY(-18px); opacity: .35; }
+  50% { opacity: 1; }
+  100% { transform: translateY(18px); opacity: .35; }
+}
+@media (max-width: 1040px) {
+  .auth-grid { grid-template-columns: 1fr; }
+  .auth-visual, .auth-card { min-height: auto; }
+}
+@media (max-width: 680px) {
+  .auth-shell { padding: 1rem 1rem 2.5rem; }
+  .auth-visual, .auth-card { padding: 1.25rem; }
+  .metric-grid, .top-row { grid-template-columns: 1fr; }
+}
+</style>
+{% endblock %}
+{% block content %}
+<section class="auth-shell">
+  <div class="auth-grid">
+    <div class="auth-visual glass fade-up">
+      <div>
+        <div class="auth-badge">Create Neural Identity</div>
+        <div class="auth-copy">
+          <h1>Build Your <span>DogLens Access</span></h1>
+          <p>Create an account to unlock saved detections, AI-powered breed history, and the upgraded cyber-glass experience across the app.</p>
+        </div>
+        <div class="metric-grid">
+          <div class="metric-card">
+            <strong>Live</strong>
+            <span>Track every scan in one clean personal timeline.</span>
+          </div>
+          <div class="metric-card">
+            <strong>AI</strong>
+            <span>Move between upload, classify, and compare flows faster.</span>
+          </div>
+          <div class="metric-card">
+            <strong>Glass</strong>
+            <span>New black-and-blue interface with deeper motion and contrast.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="blueprint">
+        <div class="blueprint-lines">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="blueprint-node node-a">
+          <strong>Input</strong>
+          Username
+          <br/>Email
+        </div>
+        <div class="blueprint-node node-b">
+          <strong>Secure</strong>
+          Session
+          <br/>Ready
+        </div>
+        <div class="blueprint-node node-c">
+          <strong>Output</strong>
+          Scan History
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-card glass fade-up" style="animation-delay:.12s">
+      <div class="auth-form-wrap">
+        <div class="eyebrow">Registration</div>
+        <h2>Open A New Session</h2>
+        <p>Set up your DogLens account in a cleaner signup flow with stronger visual feedback and password guidance.</p>
+
+        <form method="POST">
+          <div class="top-row">
+            <div class="field">
+              <label for="username">Username</label>
+              <input id="username" type="text" name="username" placeholder="At least 3 characters" value="{{ request.form.get('username', '') }}" required minlength="3" autocomplete="username"/>
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" type="email" name="email" placeholder="optional@domain.com" value="{{ request.form.get('email', '') }}" autocomplete="email"/>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="pw">Password</label>
+            <input id="pw" type="password" name="password" placeholder="At least 6 characters" required minlength="6" autocomplete="new-password" oninput="strength(this.value)"/>
+            <div class="strength-shell">
+              <div class="strength-meta">
+                <span>Password strength</span>
+                <span id="stxt">Waiting for input</span>
+              </div>
+              <div class="strength-track">
+                <div class="strength-bar" id="sbar"></div>
+              </div>
+              <div class="strength-hints">
+                <span>6+ chars</span>
+                <span>Uppercase</span>
+                <span>Number</span>
+                <span>Symbol</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="confirm_password">Confirm Password</label>
+            <input id="confirm_password" type="password" name="confirm_password" placeholder="Repeat your password" required autocomplete="new-password"/>
+            <div class="field-note">A stronger password keeps your saved history safer.</div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+        </form>
+
+        <div class="alt-link">Already registered? <a href="/login">Log in here</a></div>
+        <div class="microcopy">This refresh keeps the signup UX more polished while still staying lightweight and mobile-friendly.</div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block extra_js %}
+<script>
+function strength(pw) {
+  let s = 0;
+  if (pw.length >= 6) s++;
+  if (pw.length >= 10) s++;
+  if (/[A-Z]/.test(pw)) s++;
+  if (/[0-9]/.test(pw)) s++;
+  if (/[^A-Za-z0-9]/.test(pw)) s++;
+
+  const levels = [
+    { width: '0%', color: '#35506b', text: 'Waiting for input' },
+    { width: '24%', color: '#5d9eff', text: 'Starter' },
+    { width: '48%', color: '#3fb8ff', text: 'Improving' },
+    { width: '72%', color: '#4fdbff', text: 'Strong' },
+    { width: '100%', color: '#8ef3ff', text: 'Excellent' },
+  ];
+
+  const level = levels[Math.min(s, 4)];
+  const bar = document.getElementById('sbar');
+  const txt = document.getElementById('stxt');
+
+  bar.style.width = level.width;
+  bar.style.background = 'linear-gradient(90deg, ' + level.color + ', #8ef3ff)';
+  txt.textContent = level.text;
+  txt.style.color = level.color;
+}
+</script>
+{% endblock %}

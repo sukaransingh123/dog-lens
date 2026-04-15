@@ -1,0 +1,986 @@
+{% extends "base.html" %}
+{% block title %}Breed Encyclopedia — DogLens{% endblock %}
+{% block extra_css %}
+<style>
+.breeds-page {
+  padding: 1.75rem 0 3.25rem;
+}
+.breeds-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(420px, .9fr);
+  gap: 1.1rem;
+}
+.hero-panel,
+.hero-orbit {
+  padding: 2rem;
+}
+.hero-kicker {
+  display: inline-flex;
+  padding: .55rem .9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(128, 197, 255, 0.18);
+  background: rgba(89, 199, 255, 0.08);
+  color: var(--accent3);
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.hero-panel h1 {
+  margin-top: 1rem;
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(2.3rem, 4.6vw, 4.2rem);
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.hero-panel h1 span {
+  color: var(--accent3);
+}
+.hero-panel p {
+  margin-top: .95rem;
+  max-width: 42rem;
+  color: #b6cadf;
+  line-height: 1.8;
+}
+.hero-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .8rem;
+  margin-top: 1.4rem;
+}
+.hero-metric {
+  padding: 1rem;
+  border-radius: 20px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(128, 197, 255, 0.12);
+}
+.hero-metric strong {
+  display: block;
+  color: var(--accent3);
+  font-size: 1.35rem;
+  margin-bottom: .25rem;
+}
+.hero-metric span {
+  color: var(--muted);
+  font-size: .82rem;
+  line-height: 1.55;
+}
+.hero-orbit {
+  position: relative;
+  overflow: hidden;
+  min-height: 320px;
+}
+.orbit-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(circle at center, black 36%, transparent 86%);
+}
+.orbit-core,
+.orbit-ring,
+.orbit-ring::before,
+.orbit-ring::after {
+  position: absolute;
+  border-radius: 50%;
+}
+.orbit-ring {
+  width: 240px;
+  height: 240px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(142, 243, 255, 0.18);
+  animation: rotate360 18s linear infinite;
+}
+.orbit-ring::before,
+.orbit-ring::after {
+  content: '';
+  inset: 22px;
+  border: 1px solid rgba(89, 199, 255, 0.2);
+}
+.orbit-ring::after {
+  inset: 54px;
+}
+.orbit-core {
+  width: 112px;
+  height: 112px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(135deg, rgba(142, 243, 255, 0.24), rgba(45, 125, 255, 0.5));
+  box-shadow: 0 0 36px rgba(89, 199, 255, 0.28);
+  animation: pulseGlow 4.5s ease-in-out infinite;
+}
+.orbit-points span {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent3);
+  box-shadow: 0 0 18px rgba(142, 243, 255, 0.7);
+  animation: blink 2.8s ease-in-out infinite;
+}
+.orbit-points span:nth-child(1) { left: 18%; top: 26%; }
+.orbit-points span:nth-child(2) { right: 20%; top: 34%; animation-delay: .5s; }
+.orbit-points span:nth-child(3) { left: 30%; bottom: 20%; animation-delay: 1s; }
+.orbit-points span:nth-child(4) { right: 24%; bottom: 24%; animation-delay: 1.5s; }
+.orbit-caption {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .7rem;
+}
+.orbit-caption div {
+  padding: .9rem;
+  border-radius: 18px;
+  background: rgba(2, 12, 23, 0.62);
+  border: 1px solid rgba(128, 197, 255, 0.14);
+}
+.orbit-caption strong {
+  display: block;
+  color: var(--accent3);
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  margin-bottom: .3rem;
+}
+.orbit-caption span {
+  color: var(--text);
+  font-size: .85rem;
+  font-weight: 700;
+}
+.control-panel {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 26px;
+  display: grid;
+  gap: 1rem;
+}
+.search-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .75rem;
+}
+.search-row input {
+  width: 100%;
+  padding: 1rem 1.05rem;
+  border-radius: 18px;
+  border: 1px solid rgba(128, 197, 255, 0.16);
+  background: rgba(4, 16, 31, 0.78);
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: .95rem;
+  outline: none;
+}
+.search-row input:focus {
+  border-color: rgba(142, 243, 255, 0.36);
+  box-shadow: 0 0 0 4px rgba(89, 199, 255, 0.08);
+}
+.result-chip {
+  padding: .95rem 1rem;
+  border-radius: 18px;
+  background: rgba(89, 199, 255, 0.06);
+  border: 1px solid rgba(89, 199, 255, 0.14);
+  color: var(--accent3);
+  font-weight: 700;
+  min-width: 170px;
+  text-align: center;
+}
+.mode-row {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: .75rem;
+  align-items: center;
+}
+.mode-chip {
+  padding: .82rem 1rem;
+  border-radius: 18px;
+  border: 1px solid rgba(128, 197, 255, 0.14);
+  background: rgba(255,255,255,.03);
+  color: var(--muted);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: .84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .22s ease;
+}
+.mode-chip.active {
+  color: white;
+  background: linear-gradient(135deg, rgba(142, 243, 255, 0.2), rgba(45, 125, 255, 0.34));
+  border-color: rgba(142, 243, 255, 0.24);
+}
+.library-note {
+  padding: .92rem 1rem;
+  border-radius: 18px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(128, 197, 255, 0.1);
+  color: var(--muted);
+  font-size: .84rem;
+  line-height: 1.6;
+}
+.tags {
+  display: flex;
+  gap: .55rem;
+  flex-wrap: wrap;
+}
+.tags.is-disabled {
+  opacity: .45;
+  pointer-events: none;
+}
+.tag {
+  padding: .6rem .95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(128, 197, 255, 0.12);
+  background: rgba(255,255,255,.03);
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .22s ease;
+}
+.tag:hover,
+.tag.active {
+  color: white;
+  background: linear-gradient(135deg, rgba(142, 243, 255, 0.2), rgba(45, 125, 255, 0.34));
+  border-color: rgba(142, 243, 255, 0.24);
+}
+.breeds-grid {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+  gap: 1rem;
+}
+.breed-card {
+  padding: 1.15rem;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: .85rem;
+  transition: transform .22s ease, box-shadow .22s ease;
+}
+.breed-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.22);
+}
+.breed-top {
+  display: flex;
+  justify-content: space-between;
+  gap: .8rem;
+  align-items: flex-start;
+}
+.breed-icon {
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(142, 243, 255, 0.18), rgba(45, 125, 255, 0.3));
+  font-size: 1.8rem;
+}
+.breed-name {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.breed-sub {
+  margin-top: .25rem;
+  color: var(--muted);
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .11em;
+}
+.traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+.traits span {
+  padding: .35rem .6rem;
+  border-radius: 999px;
+  background: rgba(89, 199, 255, 0.08);
+  border: 1px solid rgba(89, 199, 255, 0.12);
+  color: #d2ebff;
+  font-size: .74rem;
+  font-weight: 700;
+}
+.breed-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .65rem;
+}
+.breed-meta div {
+  padding: .75rem .8rem;
+  border-radius: 16px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(128, 197, 255, 0.1);
+}
+.breed-meta strong {
+  display: block;
+  color: var(--accent3);
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  margin-bottom: .25rem;
+}
+.breed-meta span {
+  color: var(--text);
+  font-size: .86rem;
+  font-weight: 700;
+}
+.no-results {
+  grid-column: 1 / -1;
+  padding: 3rem 1rem;
+  text-align: center;
+  color: var(--muted);
+  border-radius: 24px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(128, 197, 255, 0.1);
+}
+.load-more-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+}
+.mix-card .breed-icon {
+  font-size: 1.5rem;
+}
+.breed-card {
+  cursor: pointer;
+}
+.profile-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(1, 8, 18, 0.72);
+  backdrop-filter: blur(12px);
+  z-index: 240;
+  display: none;
+  padding: 2rem;
+}
+.profile-overlay.open {
+  display: grid;
+  place-items: center;
+}
+.profile-panel {
+  width: min(1120px, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  padding: 1.2rem;
+  border-radius: 28px;
+}
+.profile-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+}
+.profile-title h3 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.55rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.profile-title p {
+  margin-top: .45rem;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.profile-close {
+  min-width: 120px;
+}
+.profile-grid {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: 1rem;
+}
+.profile-card {
+  padding: 1rem;
+  border-radius: 22px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(128, 197, 255, 0.12);
+}
+.profile-card h4 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: .88rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.profile-list,
+.risk-tag-list {
+  margin-top: .8rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+}
+.profile-list div,
+.risk-tag-list span {
+  padding: .72rem .85rem;
+  border-radius: 16px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(128, 197, 255, 0.1);
+  color: #d8ebfb;
+  font-size: .84rem;
+  line-height: 1.55;
+}
+.risk-tag-list span {
+  border-radius: 999px;
+  color: var(--accent3);
+  font-weight: 700;
+}
+.matrix-grid {
+  margin-top: .8rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+}
+.matrix-item {
+  padding: .9rem;
+  border-radius: 18px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(128, 197, 255, 0.1);
+}
+.matrix-item strong {
+  display: block;
+  color: var(--accent3);
+  font-size: .72rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  margin-bottom: .38rem;
+}
+.matrix-item ul {
+  list-style: none;
+  display: grid;
+  gap: .38rem;
+  color: #d5e9fb;
+  font-size: .83rem;
+}
+@keyframes rotate360 {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+@keyframes pulseGlow {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.08); }
+}
+@keyframes blink {
+  0%, 100% { transform: scale(.9); opacity: .5; }
+  50% { transform: scale(1.22); opacity: 1; }
+}
+@media (max-width: 1080px) {
+  .breeds-hero {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .breeds-page {
+    padding-top: 1rem;
+  }
+  .hero-panel,
+  .hero-orbit {
+    padding: 1rem;
+  }
+  .hero-metrics,
+  .orbit-caption,
+  .mode-row,
+  .search-row,
+  .breed-meta,
+  .profile-grid,
+  .matrix-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="breeds-page page-container">
+  <div class="breeds-hero">
+    <div class="hero-panel glass fade-up">
+      <div class="hero-kicker">Breed Knowledge Library</div>
+      <h1>Breed Encyclopedia <span>And Mix Library</span></h1>
+      <p>The library now supports both the curated pure-breed showcase and a much larger searchable mix-breed explorer generated from the supported DogLens breed set.</p>
+
+      <div class="hero-metrics">
+        <div class="hero-metric">
+          <strong>30</strong>
+          <span>Curated breeds in the on-page showcase dataset.</span>
+        </div>
+        <div class="hero-metric">
+          <strong>{{ supported_breeds|length or 30 }}</strong>
+          <span>Supported parent breeds available for mix profiling.</span>
+        </div>
+        <div class="hero-metric">
+          <strong>{{ mix_pair_count or 435 }}</strong>
+          <span>Pairwise mix combinations available in the mix library.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-orbit glass fade-up" style="animation-delay:.08s">
+      <div class="orbit-grid"></div>
+      <div class="orbit-ring"></div>
+      <div class="orbit-core"></div>
+      <div class="orbit-points">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div class="orbit-caption">
+        <div><strong>Search</strong><span>Name-based lookup</span></div>
+        <div><strong>Filter</strong><span>Size and group chips</span></div>
+        <div><strong>Study</strong><span>Traits and metadata</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="control-panel glass fade-up" style="animation-delay:.12s">
+    <div class="mode-row">
+      <button class="mode-chip active" type="button" onclick="setMode('pure', this)">Pure Breeds</button>
+      <button class="mode-chip" type="button" onclick="setMode('mix', this)">Mix Breeds</button>
+      <div class="library-note" id="library-note">Browse the curated pure-breed showcase first, then switch to mix mode for generated pairwise profiles from the supported breed set.</div>
+    </div>
+
+    <div class="search-row">
+      <input id="q" type="text" placeholder="Search breed name..." oninput="render()"/>
+      <div class="result-chip" id="result-chip">30 breeds visible</div>
+    </div>
+
+    <div class="tags" id="filter-tags">
+      <span class="tag active" onclick="setFilter('all',this)">All</span>
+      <span class="tag" onclick="setFilter('small',this)">Small</span>
+      <span class="tag" onclick="setFilter('medium',this)">Medium</span>
+      <span class="tag" onclick="setFilter('large',this)">Large</span>
+      <span class="tag" onclick="setFilter('sporting',this)">Sporting</span>
+      <span class="tag" onclick="setFilter('herding',this)">Herding</span>
+      <span class="tag" onclick="setFilter('working',this)">Working</span>
+      <span class="tag" onclick="setFilter('toy',this)">Toy</span>
+      <span class="tag" onclick="setFilter('terrier',this)">Terrier</span>
+    </div>
+  </div>
+
+  <div class="breeds-grid" id="grid"></div>
+  <div class="load-more-row">
+    <button class="btn btn-secondary" id="load-more-btn" type="button" style="display:none" onclick="loadMore()">Show More</button>
+  </div>
+</section>
+
+<div class="profile-overlay" id="profile-overlay" onclick="closeBreedProfile(event)">
+  <div class="profile-panel glass" onclick="event.stopPropagation()">
+    <div class="profile-head">
+      <div class="profile-title">
+        <h3 id="profile-name">Breed Profile</h3>
+        <p id="profile-subtitle">Breed-specific health matrix and vet discussion support.</p>
+      </div>
+      <button class="btn btn-secondary profile-close" type="button" onclick="closeBreedProfile()">Close</button>
+    </div>
+    <div class="profile-grid">
+      <div class="profile-card">
+        <h4>Watchouts</h4>
+        <div class="profile-list" id="profile-watchouts"></div>
+      </div>
+      <div class="profile-card">
+        <h4>Risk Tags</h4>
+        <div class="risk-tag-list" id="profile-risk-tags"></div>
+      </div>
+      <div class="profile-card" style="grid-column: 1 / -1;">
+        <h4>Symptom-Area Action Matrix</h4>
+        <div class="matrix-grid" id="profile-matrix"></div>
+      </div>
+      <div class="profile-card" style="grid-column: 1 / -1;">
+        <h4>Good Vet Discussion Topics</h4>
+        <div class="profile-list" id="profile-vet-topics"></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const SUPPORTED_BREEDS = {{ supported_breeds|tojson }};
+const BREED_PROFILES = {{ breed_profiles|tojson }};
+const PURE_DATA = [
+  {n:"Golden Retriever", e:"🦮", sz:"large", g:"sporting", t:["Friendly","Loyal","Intelligent"], life:"10-12 yrs", ori:"Scotland"},
+  {n:"Labrador Retriever", e:"🐕", sz:"large", g:"sporting", t:["Outgoing","Active","Gentle"], life:"10-12 yrs", ori:"Canada"},
+  {n:"German Shepherd", e:"🐺", sz:"large", g:"herding", t:["Courageous","Smart","Confident"], life:"9-13 yrs", ori:"Germany"},
+  {n:"Bulldog", e:"🐶", sz:"medium", g:"non-sporting", t:["Calm","Courageous","Friendly"], life:"8-10 yrs", ori:"England"},
+  {n:"Poodle", e:"🐩", sz:"medium", g:"non-sporting", t:["Active","Proud","Very Smart"], life:"10-18 yrs", ori:"Germany"},
+  {n:"Beagle", e:"🐕‍🦺", sz:"small", g:"sporting", t:["Curious","Merry","Friendly"], life:"10-15 yrs", ori:"England"},
+  {n:"Chihuahua", e:"🦴", sz:"small", g:"toy", t:["Charming","Sassy","Loyal"], life:"14-16 yrs", ori:"Mexico"},
+  {n:"Siberian Husky", e:"❄️", sz:"large", g:"working", t:["Outgoing","Mischievous","Loyal"], life:"12-14 yrs", ori:"Siberia"},
+  {n:"Shih Tzu", e:"🌸", sz:"small", g:"toy", t:["Affectionate","Playful","Outgoing"], life:"10-18 yrs", ori:"Tibet"},
+  {n:"Yorkshire Terrier", e:"🎀", sz:"small", g:"terrier", t:["Bold","Confident","Intelligent"], life:"11-15 yrs", ori:"England"},
+  {n:"Doberman", e:"🦸", sz:"large", g:"working", t:["Loyal","Fearless","Alert"], life:"10-12 yrs", ori:"Germany"},
+  {n:"Rottweiler", e:"🛡️", sz:"large", g:"working", t:["Loyal","Loving","Confident"], life:"9-10 yrs", ori:"Germany"},
+  {n:"Boxer", e:"🥊", sz:"large", g:"working", t:["Fun-loving","Bright","Active"], life:"10-12 yrs", ori:"Germany"},
+  {n:"Pomeranian", e:"🦊", sz:"small", g:"toy", t:["Inquisitive","Bold","Lively"], life:"12-16 yrs", ori:"Poland"},
+  {n:"Australian Shepherd", e:"🐕‍🦺", sz:"medium", g:"herding", t:["Smart","Exuberant","Work-oriented"], life:"12-15 yrs", ori:"USA"},
+  {n:"Border Collie", e:"🎯", sz:"medium", g:"herding", t:["Energetic","Alert","Intelligent"], life:"12-15 yrs", ori:"Scotland"},
+  {n:"Great Dane", e:"🏛️", sz:"large", g:"working", t:["Friendly","Patient","Dependable"], life:"7-10 yrs", ori:"Germany"},
+  {n:"Dachshund", e:"🌭", sz:"small", g:"sporting", t:["Clever","Lively","Devoted"], life:"12-16 yrs", ori:"Germany"},
+  {n:"French Bulldog", e:"🦇", sz:"small", g:"non-sporting", t:["Adaptable","Playful","Smart"], life:"10-12 yrs", ori:"France"},
+  {n:"Samoyed", e:"☁️", sz:"large", g:"working", t:["Adaptable","Friendly","Gentle"], life:"12-14 yrs", ori:"Russia"},
+  {n:"Maltese", e:"🤍", sz:"small", g:"toy", t:["Gentle","Playful","Charming"], life:"12-15 yrs", ori:"Malta"},
+  {n:"Weimaraner", e:"🔵", sz:"large", g:"sporting", t:["Friendly","Fearless","Obedient"], life:"11-14 yrs", ori:"Germany"},
+  {n:"Cocker Spaniel", e:"🍂", sz:"medium", g:"sporting", t:["Gentle","Smart","Happy"], life:"10-14 yrs", ori:"England"},
+  {n:"Dalmatian", e:"⚫", sz:"large", g:"non-sporting", t:["Outgoing","Playful","Sensitive"], life:"11-13 yrs", ori:"Croatia"},
+  {n:"Chow Chow", e:"🦁", sz:"medium", g:"non-sporting", t:["Aloof","Loyal","Quiet"], life:"8-12 yrs", ori:"China"},
+  {n:"Saint Bernard", e:"🏔️", sz:"large", g:"working", t:["Playful","Charming","Patient"], life:"8-10 yrs", ori:"Switzerland"},
+  {n:"Basset Hound", e:"👂", sz:"medium", g:"sporting", t:["Charming","Patient","Low-key"], life:"12-13 yrs", ori:"France"},
+  {n:"Irish Setter", e:"🍁", sz:"large", g:"sporting", t:["Outgoing","Playful","Active"], life:"12-15 yrs", ori:"Ireland"},
+  {n:"Miniature Schnauzer", e:"🧔", sz:"small", g:"terrier", t:["Friendly","Smart","Obedient"], life:"12-15 yrs", ori:"Germany"},
+  {n:"Akita", e:"🌺", sz:"large", g:"working", t:["Courageous","Dignified","Loyal"], life:"10-13 yrs", ori:"Japan"},
+];
+
+const MIX_ALIASES = {
+  'Australian Shepherd|Poodle': 'Aussiedoodle',
+  'Bernese Mountain Dog|Poodle': 'Bernedoodle',
+  'Chihuahua|Dachshund': 'Chiweenie',
+  'Cocker Spaniel|Poodle': 'Cockapoo',
+  'French Bulldog|Pug': 'Frug',
+  'German Shepherd|Siberian Husky': 'Shepsky',
+  'Golden Retriever|Poodle': 'Goldendoodle',
+  'Labrador Retriever|Poodle': 'Labradoodle',
+  'Maltese Dog|Poodle': 'Maltipoo',
+  'Pomeranian|Poodle': 'Pomapoo',
+  'Pomeranian|Siberian Husky': 'Pomsky',
+  'Yorkshire Terrier|Poodle': 'Yorkipoo',
+};
+
+let filter = 'all';
+let mode = 'pure';
+let renderLimit = 60;
+let mixData = null;
+let currentRenderedItems = [];
+
+const AREA_LABELS = {
+  injury: 'Injury / Mobility',
+  skin: 'Skin / Allergy',
+  stomach: 'Stomach / Digestion',
+  ears_eyes: 'Ears / Eyes',
+  breathing: 'Breathing / Cough',
+  urinary: 'Urinary / Toilet Changes',
+  behavior_neuro: 'Behavior / Neurologic',
+};
+
+const CURATED_ALIASES = {
+  'french bulldog': 'French Bulldog',
+  'maltese dog': 'Maltese',
+  'yorkshire terrier': 'Yorkshire Terrier',
+  'chow': 'Chow Chow',
+  'saint bernard': 'Saint Bernard',
+  'basset': 'Basset Hound',
+  'standard schnauzer': 'Miniature Schnauzer',
+};
+
+function normalizeName(name) {
+  return (name || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function titleCaseWords(value) {
+  return (value || '')
+    .split(/[\s_]+/)
+    .filter(Boolean)
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
+function pairKey(a, b) {
+  return [a, b].sort().join('|');
+}
+
+function formatMixName(a, b) {
+  const alias = MIX_ALIASES[pairKey(a, b)];
+  return alias ? `${alias} (${a} x ${b})` : `${a} x ${b} Mix`;
+}
+
+function shortToken(name) {
+  return name.split(' ')[0];
+}
+
+function ensureMixData() {
+  if (mixData) return mixData;
+
+  const parents = (SUPPORTED_BREEDS.length ? SUPPORTED_BREEDS : PURE_DATA.map(item => item.n)).slice().sort();
+  mixData = [];
+
+  for (let i = 0; i < parents.length; i += 1) {
+    for (let j = i + 1; j < parents.length; j += 1) {
+      const first = parents[i];
+      const second = parents[j];
+      const label = formatMixName(first, second);
+      mixData.push({
+        n: label,
+        e: '🧬',
+        kind: 'mix',
+        p1: first,
+        p2: second,
+        sz: 'mix profile',
+        g: 'crossbreed',
+        t: [shortToken(first), shortToken(second), 'Possible blend'],
+        life: 'Varies by parent mix',
+        ori: 'Generated from supported parent breeds',
+        search: `${label} ${first} ${second}`.toLowerCase(),
+      });
+    }
+  }
+
+  return mixData;
+}
+
+function traitTokensForProfile(name, profile) {
+  const tags = (profile?.risk_tags || [])
+    .filter(tag => tag && tag !== 'general_canine_monitoring')
+    .slice(0, 3)
+    .map(tag => titleCaseWords(tag));
+  if (tags.length) return tags;
+  const primary = shortToken(name);
+  return [primary, 'Health Matrix', 'Vet Topics'];
+}
+
+function findCuratedEntry(name) {
+  const normalized = normalizeName(name);
+  const alias = CURATED_ALIASES[normalized];
+  return PURE_DATA.find(item => normalizeName(item.n) === normalizeName(alias || name));
+}
+
+function buildPureLibrary() {
+  const parentList = SUPPORTED_BREEDS.length ? SUPPORTED_BREEDS : PURE_DATA.map(item => item.n);
+  return parentList.map(name => {
+    const curated = findCuratedEntry(name);
+    const profile = BREED_PROFILES[name] || {};
+    if (curated) {
+      return {
+        ...curated,
+        n: name,
+        search: `${name} ${curated.g} ${curated.sz} ${(profile.risk_tags || []).join(' ')}`.toLowerCase(),
+      };
+    }
+
+    return {
+      n: name,
+      e: '🐾',
+      sz: 'supported',
+      g: 'health profile',
+      t: traitTokensForProfile(name, profile),
+      life: 'See health profile matrix',
+      ori: 'Supported DogLens breed profile',
+      search: `${name} ${(profile.risk_tags || []).join(' ')} ${(profile.vet_topics || []).join(' ')}`.toLowerCase(),
+    };
+  });
+}
+
+const PURE_LIBRARY = buildPureLibrary();
+
+function setMode(nextMode, element) {
+  mode = nextMode;
+  renderLimit = 60;
+  document.querySelectorAll('.mode-chip').forEach(chip => chip.classList.remove('active'));
+  element.classList.add('active');
+
+  const tags = document.getElementById('filter-tags');
+  tags.classList.toggle('is-disabled', mode === 'mix');
+
+  if (mode === 'mix') {
+    filter = 'all';
+    document.querySelectorAll('.tag').forEach(tag => tag.classList.remove('active'));
+    document.querySelector('.tag').classList.add('active');
+    document.getElementById('library-note').textContent = `Mix mode generates ${ensureMixData().length.toLocaleString()} pairwise profiles from ${SUPPORTED_BREEDS.length || PURE_DATA.length} supported parent breeds. Search by mix name or parent breed.`;
+  } else {
+    document.getElementById('library-note').textContent = 'Browse the curated pure-breed showcase first, then switch to mix mode for generated pairwise profiles from the supported breed set.';
+  }
+
+  render();
+}
+
+function setFilter(nextFilter, element) {
+  if (mode === 'mix') return;
+  filter = nextFilter;
+  document.querySelectorAll('.tag').forEach(tag => tag.classList.remove('active'));
+  element.classList.add('active');
+  render();
+}
+
+function loadMore() {
+  renderLimit += mode === 'mix' ? 72 : 30;
+  render();
+}
+
+function renderCard(item, index) {
+  if (item.kind === 'mix') {
+    return `
+      <article class="breed-card mix-card glass fade-up" data-index="${index}">
+        <div class="breed-top">
+          <div>
+            <div class="breed-name">${item.n}</div>
+            <div class="breed-sub">${item.sz} · ${item.g}</div>
+          </div>
+          <div class="breed-icon">${item.e}</div>
+        </div>
+        <div class="traits">${item.t.map(trait => `<span>${trait}</span>`).join('')}</div>
+        <div class="breed-meta">
+          <div><strong>Parent A</strong><span>${item.p1}</span></div>
+          <div><strong>Parent B</strong><span>${item.p2}</span></div>
+        </div>
+      </article>
+    `;
+  }
+
+  return `
+    <article class="breed-card glass fade-up" data-index="${index}">
+      <div class="breed-top">
+        <div>
+          <div class="breed-name">${item.n}</div>
+          <div class="breed-sub">${item.sz} · ${item.g}</div>
+        </div>
+        <div class="breed-icon">${item.e}</div>
+      </div>
+      <div class="traits">${item.t.map(trait => `<span>${trait}</span>`).join('')}</div>
+      <div class="breed-meta">
+        <div><strong>Lifespan</strong><span>${item.life}</span></div>
+        <div><strong>Origin</strong><span>${item.ori}</span></div>
+      </div>
+    </article>
+  `;
+}
+
+function mergeUnique(items) {
+  return Array.from(new Set((items || []).filter(Boolean)));
+}
+
+function buildMixProfile(item) {
+  const first = BREED_PROFILES[item.p1] || {};
+  const second = BREED_PROFILES[item.p2] || {};
+  const actionKeys = mergeUnique([
+    ...Object.keys(first.action_matrix || {}),
+    ...Object.keys(second.action_matrix || {}),
+  ]);
+  const actionMatrix = {};
+  actionKeys.forEach(area => {
+    actionMatrix[area] = mergeUnique([
+      ...(first.action_matrix?.[area] || []),
+      ...(second.action_matrix?.[area] || []),
+    ]);
+  });
+
+  return {
+    breed: item.n,
+    is_mix: true,
+    parents: [item.p1, item.p2],
+    watchouts: mergeUnique([...(first.watchouts || []), ...(second.watchouts || [])]),
+    risk_tags: mergeUnique([...(first.risk_tags || []), ...(second.risk_tags || [])]),
+    vet_topics: mergeUnique([...(first.vet_topics || []), ...(second.vet_topics || [])]),
+    action_matrix: actionMatrix,
+  };
+}
+
+function renderProfileList(targetId, items) {
+  const target = document.getElementById(targetId);
+  target.innerHTML = (items && items.length)
+    ? items.map(item => `<div>${item}</div>`).join('')
+    : '<div>General canine monitoring, symptom timing, appetite, energy, mobility, skin, and breathing changes are the best baseline discussion points.</div>';
+}
+
+function renderRiskTags(targetId, items) {
+  const target = document.getElementById(targetId);
+  target.innerHTML = (items && items.length)
+    ? items.map(item => `<span>${titleCaseWords(item)}</span>`).join('')
+    : '<span>General Canine Monitoring</span>';
+}
+
+function renderActionMatrix(matrix) {
+  const target = document.getElementById('profile-matrix');
+  const keys = Object.keys(matrix || {});
+  target.innerHTML = keys.length
+    ? keys.map(area => `
+        <div class="matrix-item">
+          <strong>${AREA_LABELS[area] || titleCaseWords(area)}</strong>
+          <ul>${(matrix[area] || []).map(note => `<li>${note}</li>`).join('')}</ul>
+        </div>
+      `).join('')
+    : `
+      <div class="matrix-item">
+        <strong>General Monitoring</strong>
+        <ul>
+          <li>Track appetite, energy, breathing, mobility, stool, urine, skin, and symptom timing clearly.</li>
+          <li>Escalate to a veterinarian sooner if signs are worsening, recurrent, or out of character for the dog.</li>
+        </ul>
+      </div>
+    `;
+}
+
+function openBreedProfile(item) {
+  const profile = item.kind === 'mix'
+    ? buildMixProfile(item)
+    : (BREED_PROFILES[item.n] || {
+        breed: item.n,
+        watchouts: [],
+        risk_tags: ['general_canine_monitoring'],
+        vet_topics: [],
+        action_matrix: {},
+      });
+
+  document.getElementById('profile-name').textContent = profile.breed || item.n;
+  document.getElementById('profile-subtitle').textContent = item.kind === 'mix'
+    ? `Inherited health watchouts, action notes, and vet-discussion topics from ${item.p1} and ${item.p2}.`
+    : 'Breed-specific health matrix, watchouts, and vet discussion support for presentation and symptom triage.';
+  renderProfileList('profile-watchouts', profile.watchouts);
+  renderRiskTags('profile-risk-tags', profile.risk_tags);
+  renderActionMatrix(profile.action_matrix || {});
+  renderProfileList('profile-vet-topics', profile.vet_topics);
+  document.getElementById('profile-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeBreedProfile(event) {
+  if (event && event.target && event.target.id !== 'profile-overlay') return;
+  document.getElementById('profile-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    closeBreedProfile();
+  }
+});
+
+function render() {
+  const query = document.getElementById('q').value.toLowerCase();
+  const dataset = mode === 'mix' ? ensureMixData() : PURE_LIBRARY;
+  let list = dataset.filter(item => (item.search || item.n.toLowerCase()).includes(query));
+  if (mode === 'pure' && filter !== 'all') list = list.filter(item => item.g === filter || item.sz === filter);
+  const visible = mode === 'mix' ? list.slice(0, renderLimit) : list;
+  currentRenderedItems = visible;
+
+  document.getElementById('result-chip').textContent = mode === 'mix'
+    ? `${visible.length} of ${list.length.toLocaleString()} mixes visible`
+    : `${visible.length} breed${visible.length === 1 ? '' : 's'} visible`;
+
+  const grid = document.getElementById('grid');
+  if (!list.length) {
+    grid.innerHTML = `<div class="no-results">No ${mode === 'mix' ? 'mix breeds' : 'breeds'} match the current search and filter settings.</div>`;
+    document.getElementById('load-more-btn').style.display = 'none';
+    return;
+  }
+
+  grid.innerHTML = visible.map((item, index) => renderCard(item, index)).join('');
+  grid.querySelectorAll('.breed-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const item = currentRenderedItems[Number(card.dataset.index)];
+      if (item) openBreedProfile(item);
+    });
+  });
+  document.getElementById('load-more-btn').style.display = mode === 'mix' && list.length > visible.length ? '' : 'none';
+}
+
+render();
+</script>
+{% endblock %}

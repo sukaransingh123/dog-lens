@@ -1,0 +1,2721 @@
+{% extends "base.html" %}
+{% block title %}Identify Breed — DogLens{% endblock %}
+{% block extra_css %}
+<style>
+.identify-page {
+  padding: 1.75rem 0 3.25rem;
+}
+.identify-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.16fr) minmax(420px, .84fr);
+  gap: 1.1rem;
+  align-items: stretch;
+}
+.hero-card,
+.hero-visual,
+.studio-panel,
+.intel-sidebar {
+  min-height: 100%;
+}
+.hero-card,
+.hero-visual {
+  padding: 2rem;
+}
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .6rem 1rem;
+  border-radius: 999px;
+  background: rgba(89, 199, 255, 0.08);
+  border: 1px solid rgba(142, 243, 255, 0.18);
+  color: var(--accent3);
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.hero-tag::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent3);
+  box-shadow: 0 0 16px rgba(142, 243, 255, 0.8);
+}
+.hero-card h1 {
+  margin-top: 1.15rem;
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(2.8rem, 5vw, 5rem);
+  line-height: .97;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.hero-card h1 span {
+  color: var(--accent3);
+  text-shadow: 0 0 30px rgba(89, 199, 255, 0.28);
+}
+.hero-card p {
+  max-width: 38rem;
+  margin-top: 1rem;
+  color: #b6cadf;
+  line-height: 1.8;
+  font-size: 1rem;
+}
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .85rem;
+  margin-top: 1.6rem;
+}
+.hero-stat {
+  padding: 1rem;
+  border-radius: 20px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(128, 197, 255, 0.12);
+}
+.hero-stat strong {
+  display: block;
+  color: var(--accent3);
+  font-size: 1.4rem;
+  margin-bottom: .25rem;
+}
+.hero-stat span {
+  color: var(--muted);
+  font-size: .82rem;
+  line-height: 1.55;
+}
+.hero-flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem;
+  margin-top: 1.5rem;
+}
+.hero-flow span {
+  padding: .55rem .85rem;
+  border-radius: 999px;
+  background: rgba(8, 24, 44, 0.88);
+  border: 1px solid rgba(128, 197, 255, 0.14);
+  color: #d4ecff;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+}
+.hero-visual {
+  position: relative;
+  overflow: hidden;
+}
+.scan-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+  background-size: 34px 34px;
+  mask-image: radial-gradient(circle at center, black 38%, transparent 84%);
+}
+.scan-ring,
+.scan-ring::before,
+.scan-ring::after {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(142, 243, 255, 0.18);
+}
+.scan-ring {
+  width: 280px;
+  height: 280px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  animation: orbitSpin 20s linear infinite;
+}
+.scan-ring::before,
+.scan-ring::after {
+  content: '';
+  inset: 24px;
+}
+.scan-ring::after {
+  inset: 58px;
+  border-color: rgba(89, 199, 255, 0.28);
+}
+.scan-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 134px;
+  height: 134px;
+  transform: translate(-50%, -50%);
+  border-radius: 32px;
+  background: linear-gradient(135deg, rgba(142, 243, 255, 0.22), rgba(45, 125, 255, 0.48));
+  box-shadow: 0 0 45px rgba(89, 199, 255, 0.26);
+  animation: corePulse 4.6s ease-in-out infinite;
+}
+.scan-line {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 50%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(142, 243, 255, 0.85), transparent);
+  box-shadow: 0 0 18px rgba(142, 243, 255, 0.55);
+  animation: scanSweep 4.4s ease-in-out infinite;
+}
+.scan-points span {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent3);
+  box-shadow: 0 0 18px rgba(142, 243, 255, 0.8);
+  animation: blink 2.8s ease-in-out infinite;
+}
+.scan-points span:nth-child(1) { left: 17%; top: 24%; }
+.scan-points span:nth-child(2) { right: 18%; top: 30%; animation-delay: .5s; }
+.scan-points span:nth-child(3) { left: 26%; bottom: 18%; animation-delay: 1s; }
+.scan-points span:nth-child(4) { right: 22%; bottom: 24%; animation-delay: 1.5s; }
+.visual-caption {
+  position: absolute;
+  left: 1.25rem;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .7rem;
+}
+.caption-chip {
+  padding: .9rem;
+  border-radius: 18px;
+  background: rgba(2, 11, 21, 0.64);
+  border: 1px solid rgba(128, 197, 255, 0.14);
+  backdrop-filter: blur(14px);
+}
+.caption-chip strong {
+  display: block;
+  margin-bottom: .3rem;
+  color: var(--accent3);
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+.caption-chip span {
+  color: var(--text);
+  font-size: .85rem;
+  font-weight: 700;
+}
+.workspace-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  margin: 1.2rem 0 .9rem;
+}
+.workspace-title h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.45rem;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.workspace-title p {
+  margin-top: .35rem;
+  color: var(--muted);
+}
+.workspace-actions {
+  display: flex;
+  gap: .75rem;
+  flex-wrap: wrap;
+}
+.identify-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.28fr) 360px;
+  gap: 1.05rem;
+  align-items: start;
+  transition: grid-template-columns .3s ease;
+}
+.identify-workspace.sidebar-hidden {
+  grid-template-columns: minmax(0, 1fr) 0;
+}
+.identify-workspace.sidebar-hidden .intel-sidebar {
+  opacity: 0;
+  transform: translateX(24px);
+  pointer-events: none;
+  padding: 0;
+  border: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.studio-panel {
+  padding: 1.25rem;
+}
+.studio-top {
+  display: flex;
+  justify-content: space-between;
+  gap: .85rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.studio-top h3 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.studio-top p {
+  color: var(--muted);
+  margin-top: .3rem;
+  font-size: .92rem;
+}
+.tab-bar {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .4rem;
+  padding: .4rem;
+  border-radius: 18px;
+  background: rgba(3, 14, 27, 0.74);
+  border: 1px solid rgba(128, 197, 255, 0.14);
+}
+.tab-btn {
+  border: 0;
+  padding: .8rem 1rem;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  transition: background .22s ease, color .22s ease, transform .22s ease;
+}
+.tab-btn.active {
+  background: linear-gradient(135deg, rgba(142, 243, 255, 0.22), rgba(45, 125, 255, 0.42));
+  color: white;
+  transform: translateY(-1px);
+}
+.studio-stage {
+  display: grid;
+  grid-template-columns: minmax(330px, .88fr) minmax(420px, 1.12fr);
+  gap: 1rem;
+}
+.intake-card,
+.result-card {
+  padding: 1rem;
+  border-radius: 24px;
+  background: rgba(255,255,255,.02);
+  border: 1px solid rgba(128, 197, 255, 0.12);
+}
+.dropzone {
+  position: relative;
+  min-height: 350px;
+  border-radius: 24px;
+  border: 1px dashed rgba(142, 243, 255, 0.22);
+  background:
+    radial-gradient(circle at top, rgba(89, 199, 255, 0.12), transparent 45%),
+    rgba(5, 18, 34, 0.82);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform .24s ease, border-color .24s ease, box-shadow .24s ease;
+}
+.dropzone:hover,
+.dropzone.over {
+  border-color: rgba(142, 243, 255, 0.42);
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.24);
+  transform: translateY(-2px);
+}
+.dropzone input[type=file] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.dropzone-shell {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1.25rem;
+}
+.dropzone-icon {
+  width: 96px;
+  height: 96px;
+  border-radius: 28px;
+  display: grid;
+  place-items: center;
+  font-size: 2.6rem;
+  background: linear-gradient(135deg, rgba(142, 243, 255, 0.22), rgba(45, 125, 255, 0.46));
+  box-shadow: 0 0 40px rgba(89, 199, 255, 0.24);
+  margin-bottom: 1rem;
+}
+.dropzone-shell h4 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.1rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.dropzone-shell p {
+  max-width: 20rem;
+  margin-top: .7rem;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.dropzone-meta {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 1rem;
+}
+.dropzone-meta span {
+  padding: .46rem .72rem;
+  border-radius: 999px;
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(128, 197, 255, 0.12);
+  color: #cde3f6;
+  font-size: .74rem;
+  font-weight: 700;
+}
+#camera-panel {
+  display: none;
+}
+.camera-shell {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+}
+#cam-video {
+  width: 100%;
+  min-height: 350px;
+  object-fit: cover;
+  border-radius: 24px;
+  border: 1px solid rgba(128, 197, 255, 0.18);
+  background: rgba(4, 12, 24, 0.8);
+  transform: scaleX(-1);
+}
+.camera-guides {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.guide-box {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(74%, 340px);
+  height: min(68%, 250px);
+  transform: translate(-50%, -50%);
+  border-radius: 28px;
+  border: 1px solid rgba(142, 243, 255, 0.28);
+  box-shadow: 0 0 0 1px rgba(89, 199, 255, 0.08) inset;
+}
+.guide-box::before,
+.guide-box::after {
+  content: '';
+  position: absolute;
+  inset: 14px;
+  border-radius: 22px;
+  border: 1px dashed rgba(142, 243, 255, 0.16);
+}
+.scan-beam {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 50%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(142, 243, 255, 0.9), transparent);
+  box-shadow: 0 0 18px rgba(142, 243, 255, 0.5);
+  animation: scanSweep 3.2s ease-in-out infinite;
+  opacity: .72;
+}
+.camera-readout {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  display: flex;
+  justify-content: space-between;
+  gap: .8rem;
+  align-items: center;
+  padding: .8rem .9rem;
+  border-radius: 18px;
+  background: rgba(2, 12, 23, 0.62);
+  border: 1px solid rgba(128, 197, 255, 0.16);
+  backdrop-filter: blur(12px);
+}
+.camera-readout strong {
+  display: block;
+  color: var(--accent3);
+  font-size: .72rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.camera-readout span {
+  color: #dceeff;
+  font-size: .84rem;
+  font-weight: 700;
+}
+.countdown-badge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 108px;
+  height: 108px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  display: none;
+  place-items: center;
+  z-index: 3;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 2.1rem;
+  color: white;
+  background: radial-gradient(circle at top, rgba(142, 243, 255, 0.34), rgba(45, 125, 255, 0.5));
+  border: 1px solid rgba(142, 243, 255, 0.28);
+  box-shadow: 0 0 30px rgba(89, 199, 255, 0.28);
+}
+.countdown-badge.visible {
+  display: grid;
+}
+.camera-status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 1.25rem;
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(2, 12, 23, 0.34), rgba(2, 12, 23, 0.72));
+  pointer-events: none;
+  transition: opacity .25s ease;
+}
+.camera-status.hidden {
+  opacity: 0;
+}
+.camera-status strong {
+  display: block;
+  color: var(--accent3);
+  font-size: .82rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  margin-bottom: .5rem;
+}
+.camera-status p {
+  max-width: 18rem;
+  color: #d0e4f5;
+  line-height: 1.7;
+}
+.camera-status.error strong {
+  color: #ff9abf;
+}
+.camera-status.error p {
+  color: #ffd2de;
+}
+.cam-row,
+.action-row {
+  display: flex;
+  gap: .75rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.cam-row .btn {
+  flex: 1 1 160px;
+  justify-content: center;
+}
+.action-row .btn {
+  flex: 1 1 180px;
+  justify-content: center;
+}
+.preview-shell {
+  display: none;
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 24px;
+  background: rgba(3, 14, 27, 0.82);
+  border: 1px solid rgba(128, 197, 255, 0.14);
+}
+.preview-shell img {
+  width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+  border-radius: 20px;
+}
+.preview-shell p {
+  margin-top: .8rem;
+  color: var(--muted);
+  font-size: .88rem;
+}
+.loading-shell {
+  display: none;
+  margin-top: 1rem;
+  padding: 1.15rem;
+  border-radius: 24px;
+  background: rgba(89, 199, 255, 0.05);
+  border: 1px solid rgba(89, 199, 255, 0.14);
+}
+.loading-head {
+  display: flex;
+  justify-content: space-between;
+  gap: .75rem;
+  align-items: center;
+  margin-bottom: .85rem;
+}
+.loading-head strong {
+  font-family: 'Orbitron', sans-serif;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.loading-head span {
+  color: var(--accent3);
+  font-size: .82rem;
+  font-weight: 700;
+}
+.loading-steps {
+  display: grid;
+  gap: .75rem;
+}
+.loading-step {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  gap: .8rem;
+  align-items: center;
+  padding: .8rem .9rem;
+  border-radius: 18px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(128, 197, 255, 0.1);
+  color: var(--muted);
+}
+.loading-step.active {
+  border-color: rgba(142, 243, 255, 0.3);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px rgba(142, 243, 255, 0.06);
+}
+.loading-step.done .step-dot {
+  background: var(--green);
+  box-shadow: 0 0 16px rgba(87, 243, 177, 0.6);
+}
+.step-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(128, 197, 255, 0.28);
+}
+.result-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 100%;
+}
+.studio-dashboard {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, .85fr) minmax(260px, .85fr);
+  gap: 1rem;
+}
+.dashboard-card {
+  padding: 1rem;
+  border-radius: 24px;
+  background: rgba(255,255,255,.025);
+  border: 1px solid rgba(128, 197, 255, 0.12);
+  min-height: 220px;
+}
+.dashboard-card h4 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: .86rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.dashboard-card p {
+  margin-top: .4rem;
+  color: var(--muted);
+  line-height: 1.65;
+  font-size: .84rem;
+}
+.signal-chart {
+  position: relative;
+  margin-top: 1rem;
+  height: 148px;
+  padding: .9rem;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(128, 197, 255, 0.1);
+  background:
+    linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(89, 199, 255, 0.08), rgba(45, 125, 255, 0.02));
+  background-size: 100% 24px, 38px 100%, auto;
+}
+.signal-chart::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(142, 243, 255, 0.16), transparent);
+  transform: translateX(-100%);
+  animation: telemetrySweep 4.8s linear infinite;
+}
+.signal-bars {
+  position: absolute;
+  inset: 1rem 1rem 1rem 1rem;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: .45rem;
+  align-items: end;
+}
+.signal-bars span {
+  display: block;
+  border-radius: 999px 999px 8px 8px;
+  background: linear-gradient(180deg, rgba(142, 243, 255, 0.95), rgba(45, 125, 255, 0.2));
+  box-shadow: 0 0 18px rgba(89, 199, 255, 0.18);
+  animation: chartPulse 4s ease-in-out infinite;
+}
+.signal-bars span:nth-child(1) { height: 36%; }
+.signal-bars span:nth-child(2) { height: 54%; animation-delay: .16s; }
+.signal-bars span:nth-child(3) { height: 41%; animation-delay: .32s; }
+.signal-bars span:nth-child(4) { height: 73%; animation-delay: .48s; }
+.signal-bars span:nth-child(5) { height: 58%; animation-delay: .64s; }
+.signal-bars span:nth-child(6) { height: 82%; animation-delay: .8s; }
+.signal-bars span:nth-child(7) { height: 64%; animation-delay: .96s; }
+.signal-bars span:nth-child(8) { height: 88%; animation-delay: 1.12s; }
+.signal-bars span:nth-child(9) { height: 62%; animation-delay: 1.28s; }
+.signal-bars span:nth-child(10) { height: 76%; animation-delay: 1.44s; }
+.signal-bars span:nth-child(11) { height: 52%; animation-delay: 1.6s; }
+.signal-bars span:nth-child(12) { height: 69%; animation-delay: 1.76s; }
+.signal-metrics {
+  margin-top: .85rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .7rem;
+}
+.signal-metric {
+  padding: .8rem;
+  border-radius: 18px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(128, 197, 255, 0.08);
+}
+.signal-metric strong {
+  display: block;
+  color: var(--accent3);
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  margin-bottom: .3rem;
+}
+.signal-metric span {
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.flow-stack {
+  display: grid;
+  gap: .7rem;
+  margin-top: 1rem;
+}
+.flow-step {
+  padding: .85rem .9rem;
+  border-radius: 18px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(128, 197, 255, 0.1);
+}
+.flow-step strong {
+  display: block;
+  color: var(--accent3);
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  margin-bottom: .28rem;
+}
+.flow-step span {
+  color: var(--text);
+  font-size: .9rem;
+  font-weight: 700;
+}
+.flow-step small {
+  display: block;
+  margin-top: .25rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.ensemble-donut {
+  width: 146px;
+  height: 146px;
+  margin: 1rem auto .85rem;
+  border-radius: 50%;
+  position: relative;
+  background:
+    conic-gradient(from 210deg, rgba(142, 243, 255, 0.96) 0 58%, rgba(45, 125, 255, 0.92) 58% 100%);
+  box-shadow: inset 0 0 34px rgba(255,255,255,.06), 0 0 34px rgba(89, 199, 255, 0.18);
+  animation: rotate360 10s linear infinite;
+}
+.ensemble-donut::before {
+  content: '';
+  position: absolute;
+  inset: 19px;
+  border-radius: 50%;
+  background: radial-gradient(circle at top, rgba(18, 42, 74, 0.95), rgba(4, 14, 29, 0.98));
+  border: 1px solid rgba(128, 197, 255, 0.12);
+}
+.ensemble-donut::after {
+  content: '2-Model Fusion';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 1;
+  text-align: center;
+  white-space: pre-line;
+  color: var(--text);
+  font-family: 'Orbitron', sans-serif;
+  font-size: .84rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.ensemble-list {
+  display: grid;
+  gap: .55rem;
+}
+.ensemble-row {
+  display: flex;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .75rem .82rem;
+  border-radius: 16px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(128, 197, 255, 0.08);
+  color: var(--text);
+  font-size: .86rem;
+}
+.ensemble-row strong {
+  color: var(--accent3);
+}
+.result-placeholder {
+  flex: 1;
+  position: relative;
+  display: block;
+  text-align: center;
+  min-height: 420px;
+  border-radius: 24px;
+  border: 1px dashed rgba(128, 197, 255, 0.18);
+  background:
+    radial-gradient(circle at center, rgba(89, 199, 255, 0.12), transparent 46%),
+    rgba(3, 12, 23, 0.68);
+}
+.placeholder-stack {
+  width: min(100%, 28rem);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .75rem;
+  margin: 0;
+  transform: translate(-50%, -50%);
+}
+.result-placeholder h4 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.result-placeholder p {
+  max-width: 20rem;
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.analysis-results {
+  display: none;
+  gap: 1rem;
+}
+.spotlight {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(89, 199, 255, 0.08), rgba(45, 125, 255, 0.04));
+  border: 1px solid rgba(128, 197, 255, 0.16);
+}
+.spotlight-image {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 22px;
+  border: 1px solid rgba(128, 197, 255, 0.16);
+}
+.spotlight-copy h4 {
+  color: var(--accent3);
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.spotlight-copy h2 {
+  margin-top: .45rem;
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(1.35rem, 2.15vw, 2.25rem);
+  line-height: .98;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  max-width: 11ch;
+  overflow-wrap: anywhere;
+}
+.spotlight-copy p {
+  margin-top: .8rem;
+  color: #b8d2e8;
+  line-height: 1.8;
+}
+.result-chips {
+  display: flex;
+  gap: .55rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.result-chips span {
+  padding: .55rem .82rem;
+  border-radius: 999px;
+  border: 1px solid rgba(128, 197, 255, 0.14);
+  background: rgba(255,255,255,.04);
+  color: var(--text);
+  font-size: .78rem;
+  font-weight: 700;
+}
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .8rem;
+}
+.overview-card {
+  padding: 1rem;
+  border-radius: 20px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(128, 197, 255, 0.12);
+}
+.overview-card strong {
+  display: block;
+  color: var(--accent3);
+  font-size: .74rem;
+  text-transform: uppercase;
+  letter-spacing: .11em;
+  margin-bottom: .45rem;
+}
+.overview-card span {
+  color: white;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.subsection h3 {
+  margin-bottom: .8rem;
+  font-family: 'Orbitron', sans-serif;
+  font-size: .96rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.podium-grid,
+.mix-grid,
+.deep-grid,
+.care-grid {
+  display: grid;
+  gap: .8rem;
+}
+.podium-grid,
+.mix-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.podium-card,
+.deep-card,
+.care-item {
+  padding: 1rem;
+  border-radius: 20px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(128, 197, 255, 0.12);
+}
+.podium-rank {
+  color: var(--accent3);
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  font-weight: 700;
+}
+.podium-card h4,
+.deep-card h4 {
+  margin-top: .45rem;
+  font-size: 1rem;
+  color: var(--text);
+}
+.confidence-track {
+  margin-top: .85rem;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.06);
+  overflow: hidden;
+}
+.confidence-fill {
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent3), var(--accent2));
+  box-shadow: 0 0 18px rgba(89, 199, 255, 0.34);
+  transition: width 1s cubic-bezier(.2, .7, .2, 1);
+}
+.podium-card p,
+.deep-card p,
+.care-item p {
+  margin-top: .55rem;
+  color: var(--muted);
+  line-height: 1.65;
+  font-size: .86rem;
+}
+.deep-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.explain-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, .95fr) minmax(0, 1.05fr);
+  gap: 1rem;
+}
+.focus-map-card,
+.focus-copy {
+  padding: 1rem;
+  border-radius: 22px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(128, 197, 255, 0.12);
+}
+.focus-map-shell {
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid rgba(128, 197, 255, 0.12);
+  background: rgba(3, 14, 27, 0.78);
+}
+.focus-map-shell img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+.focus-copy p {
+  margin-top: .55rem;
+  color: var(--muted);
+  line-height: 1.75;
+}
+.focus-pill-row {
+  margin-top: .9rem;
+  display: flex;
+  gap: .55rem;
+  flex-wrap: wrap;
+}
+.focus-pill-row span {
+  padding: .55rem .82rem;
+  border-radius: 999px;
+  border: 1px solid rgba(128, 197, 255, 0.14);
+  background: rgba(255,255,255,.03);
+  color: var(--text);
+  font-size: .78rem;
+  font-weight: 700;
+}
+.care-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.care-item strong {
+  display: block;
+  color: var(--accent3);
+  font-size: .74rem;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  margin-bottom: .45rem;
+}
+.fun-fact {
+  padding: 1rem 1.1rem;
+  border-radius: 20px;
+  background: rgba(45, 125, 255, 0.08);
+  border: 1px solid rgba(128, 197, 255, 0.14);
+  color: #c5daf0;
+  line-height: 1.75;
+}
+.fun-fact b {
+  color: var(--accent3);
+}
+.health-panel {
+  padding: 1rem;
+  border-radius: 24px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(128, 197, 255, 0.12);
+}
+.health-panel h3 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: .96rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.health-panel > p {
+  margin-top: .45rem;
+  color: var(--muted);
+  line-height: 1.7;
+  font-size: .88rem;
+}
+.health-form-grid {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .8rem;
+}
+.health-field label {
+  display: block;
+  margin-bottom: .35rem;
+  color: var(--accent3);
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+.health-field select {
+  width: 100%;
+  padding: .92rem 1rem;
+  border-radius: 16px;
+  border: 1px solid rgba(128, 197, 255, 0.14);
+  background: rgba(4, 16, 31, 0.82);
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+}
+.symptom-selector {
+  margin-top: 1rem;
+}
+.symptom-selector strong,
+.health-output strong.section-label {
+  display: block;
+  color: var(--accent3);
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+.symptom-help {
+  margin-top: .35rem;
+  color: var(--muted);
+  font-size: .84rem;
+}
+.symptom-chips {
+  margin-top: .8rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+}
+.symptom-chip {
+  padding: .7rem .9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(128, 197, 255, 0.12);
+  background: rgba(255,255,255,.03);
+  color: var(--muted);
+  font-size: .84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .22s ease;
+}
+.symptom-chip.active {
+  color: white;
+  background: linear-gradient(135deg, rgba(142, 243, 255, 0.2), rgba(45, 125, 255, 0.34));
+  border-color: rgba(142, 243, 255, 0.26);
+}
+.health-actions {
+  display: flex;
+  gap: .75rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.health-output-actions {
+  display: flex;
+  gap: .75rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.health-output {
+  display: none;
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 22px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(128, 197, 255, 0.1);
+}
+.triage-banner {
+  padding: 1rem;
+  border-radius: 18px;
+  border: 1px solid rgba(128, 197, 255, 0.12);
+  background: rgba(89, 199, 255, 0.08);
+}
+.triage-banner.is-emergency {
+  background: rgba(255, 84, 142, 0.12);
+  border-color: rgba(255, 84, 142, 0.2);
+}
+.triage-banner.is-urgent {
+  background: rgba(255, 215, 106, 0.12);
+  border-color: rgba(255, 215, 106, 0.24);
+}
+.triage-banner h4 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: .94rem;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+.triage-banner p {
+  margin-top: .45rem;
+  line-height: 1.7;
+}
+.watchout-list,
+.match-grid {
+  margin-top: .95rem;
+  display: grid;
+  gap: .8rem;
+}
+.context-grid {
+  margin-top: .95rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .8rem;
+}
+.context-card {
+  padding: 1rem;
+  border-radius: 20px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(128, 197, 255, 0.1);
+}
+.context-card p {
+  margin-top: .5rem;
+  color: var(--muted);
+  line-height: 1.65;
+}
+.match-card {
+  padding: 1rem;
+  border-radius: 20px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(128, 197, 255, 0.1);
+}
+.match-card h4 {
+  font-size: 1rem;
+}
+.match-card p {
+  margin-top: .45rem;
+  color: var(--muted);
+  line-height: 1.65;
+}
+.match-list {
+  margin-top: .75rem;
+  display: grid;
+  gap: .55rem;
+  color: #d6e8f8;
+  font-size: .85rem;
+}
+.match-list div {
+  padding: .72rem .8rem;
+  border-radius: 16px;
+  background: rgba(255,255,255,.02);
+  border: 1px solid rgba(128, 197, 255, 0.08);
+}
+.medical-note {
+  margin-top: .95rem;
+  padding: .9rem 1rem;
+  border-radius: 18px;
+  background: rgba(255, 215, 106, 0.1);
+  border: 1px solid rgba(255, 215, 106, 0.18);
+  color: #ffe39b;
+  line-height: 1.7;
+}
+.intel-sidebar {
+  padding: 1rem;
+  display: grid;
+  gap: .8rem;
+  transition: opacity .3s ease, transform .3s ease, padding .3s ease;
+}
+.intel-section {
+  padding: 1rem;
+  border-radius: 20px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(128, 197, 255, 0.12);
+}
+.intel-section h4 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: .86rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.intel-section p {
+  margin-top: .35rem;
+  color: var(--muted);
+  line-height: 1.65;
+  font-size: .84rem;
+}
+.intel-line {
+  display: flex;
+  justify-content: space-between;
+  gap: .8rem;
+  margin-top: .8rem;
+  color: var(--text);
+  font-size: .88rem;
+}
+.intel-line span:last-child {
+  color: var(--accent3);
+  font-weight: 700;
+}
+.stage-flow {
+  display: grid;
+  gap: .7rem;
+  margin-top: .9rem;
+}
+.stage-card {
+  padding: .85rem .9rem;
+  border-radius: 18px;
+  border: 1px solid rgba(128, 197, 255, 0.1);
+  background: rgba(255,255,255,.02);
+  transition: border-color .22s ease, transform .22s ease, box-shadow .22s ease;
+}
+.stage-card strong {
+  display: block;
+  color: var(--text);
+  font-size: .82rem;
+  font-weight: 700;
+}
+.stage-card span {
+  display: block;
+  margin-top: .35rem;
+  color: var(--muted);
+  font-size: .78rem;
+}
+.stage-card.is-active {
+  border-color: rgba(142, 243, 255, 0.34);
+  box-shadow: 0 0 24px rgba(89, 199, 255, 0.14);
+  transform: translateY(-1px);
+}
+.stage-card.is-done {
+  border-color: rgba(87, 243, 177, 0.22);
+}
+.stage-card.is-active strong,
+.stage-card.is-done strong {
+  color: var(--accent3);
+}
+.stage-card.is-active span {
+  color: #d5ebfb;
+}
+.stage-card.is-done span {
+  color: #a9dfc3;
+}
+.telemetry-stack {
+  display: grid;
+  gap: .6rem;
+  margin-top: .85rem;
+}
+.telemetry-card {
+  padding: .75rem .85rem;
+  border-radius: 16px;
+  background: rgba(255,255,255,.02);
+  border: 1px solid rgba(128, 197, 255, 0.08);
+}
+.telemetry-card strong {
+  display: block;
+  color: var(--accent3);
+  font-size: .72rem;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  margin-bottom: .28rem;
+}
+.telemetry-card span {
+  color: var(--text);
+  font-size: .9rem;
+  font-weight: 700;
+}
+.vote-list {
+  display: grid;
+  gap: .55rem;
+  margin-top: .8rem;
+}
+.vote-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: .7rem;
+  align-items: center;
+  color: #d5e8f8;
+  font-size: .84rem;
+}
+.vote-item small {
+  color: var(--muted);
+  font-size: .78rem;
+}
+.mini-track {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.05);
+  overflow: hidden;
+}
+.mini-track span {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent3), var(--accent2));
+  transition: width .9s ease;
+}
+.status-pulse {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .5rem .75rem;
+  border-radius: 999px;
+  background: rgba(89, 199, 255, 0.08);
+  border: 1px solid rgba(89, 199, 255, 0.12);
+  color: var(--accent3);
+  font-size: .74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+.status-pulse::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent3);
+  box-shadow: 0 0 16px rgba(142, 243, 255, 0.8);
+  animation: blink 2s ease-in-out infinite;
+}
+.error-box {
+  display: none;
+  padding: .95rem 1rem;
+  border-radius: 18px;
+  background: rgba(255, 84, 142, 0.12);
+  border: 1px solid rgba(255, 84, 142, 0.2);
+  color: #ff9abf;
+}
+@keyframes orbitSpin {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+@keyframes corePulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.08); }
+}
+@keyframes scanSweep {
+  0%, 100% { transform: translateY(-88px); opacity: .35; }
+  50% { transform: translateY(88px); opacity: 1; }
+}
+@keyframes blink {
+  0%, 100% { transform: scale(.9); opacity: .5; }
+  50% { transform: scale(1.22); opacity: 1; }
+}
+@keyframes chartPulse {
+  0%, 100% { transform: scaleY(.9); opacity: .7; }
+  50% { transform: scaleY(1.06); opacity: 1; }
+}
+@keyframes telemetrySweep {
+  to { transform: translateX(100%); }
+}
+@media (max-width: 1200px) {
+  .identify-hero,
+  .studio-stage,
+  .spotlight,
+  .studio-dashboard,
+  .explain-grid {
+    grid-template-columns: 1fr;
+  }
+  .overview-grid,
+  .care-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 980px) {
+  .identify-workspace,
+  .identify-workspace.sidebar-hidden {
+    grid-template-columns: 1fr;
+  }
+  .intel-sidebar {
+    order: -1;
+  }
+  .hero-stats,
+  .visual-caption,
+  .podium-grid,
+  .deep-grid,
+  .signal-metrics,
+  .health-form-grid,
+  .mix-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 720px) {
+  .identify-page {
+    padding-top: 1rem;
+  }
+  .hero-card,
+  .hero-visual,
+  .studio-panel,
+  .intel-sidebar {
+    padding: 1rem;
+  }
+  .hero-card h1 {
+    font-size: clamp(2.2rem, 14vw, 3.4rem);
+  }
+  .hero-stats,
+  .overview-grid,
+  .care-grid {
+    grid-template-columns: 1fr;
+  }
+  .workspace-header,
+  .studio-top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .spotlight {
+    padding: .8rem;
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="identify-page page-container">
+  <div class="identify-hero">
+    <div class="hero-card glass fade-up">
+      <div class="hero-tag">AI Breed Analysis Studio</div>
+      <h1>Analyze Dog Breeds <span>With A Better Stage</span></h1>
+      <p>Upload or capture a dog photo, then walk through a richer analysis experience with stronger layout balance, animated results, and a togglable machine-learning sidebar for presentation.</p>
+
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <strong>2</strong>
+          <span>Google pre-trained models blended for a steadier final read.</span>
+        </div>
+        <div class="hero-stat">
+          <strong>3</strong>
+          <span>Image views per scan for more robust predictions on tricky photos.</span>
+        </div>
+        <div class="hero-stat">
+          <strong>Live</strong>
+          <span>Animated telemetry for HOG, SVM, k-NN, and deep ensemble stages.</span>
+        </div>
+      </div>
+
+      <div class="hero-flow">
+        <span>HOG Vectorization</span>
+        <span>SVM Proxy Vote</span>
+        <span>k-NN Neighbor Vote</span>
+        <span>MobileNetV2</span>
+        <span>EfficientNetB0</span>
+        <span>Final Ensemble</span>
+      </div>
+    </div>
+
+    <div class="hero-visual glass fade-up" style="animation-delay:.08s">
+      <div class="scan-grid"></div>
+      <div class="scan-ring"></div>
+      <div class="scan-core"></div>
+      <div class="scan-line"></div>
+      <div class="scan-points">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div class="visual-caption">
+        <div class="caption-chip">
+          <strong>Input</strong>
+          <span>Photo / Camera</span>
+        </div>
+        <div class="caption-chip">
+          <strong>Fusion</strong>
+          <span>Deep Ensemble</span>
+        </div>
+        <div class="caption-chip">
+          <strong>Output</strong>
+          <span>Top-3 Breed Readout</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="workspace-header fade-up" style="animation-delay:.12s">
+    <div class="workspace-title">
+      <h2>Presentation Workspace</h2>
+      <p>Everything is laid out with stronger scale, cleaner spacing, and a proper two-panel analysis ratio.</p>
+    </div>
+    <div class="workspace-actions">
+      <button class="btn btn-secondary" type="button" onclick="toggleSidebar()">Toggle ML Sidebar</button>
+      <a href="/history" class="btn btn-secondary">Open History</a>
+    </div>
+  </div>
+
+  <div class="identify-workspace fade-up" id="identify-workspace" style="animation-delay:.16s">
+    <div class="studio-panel glass">
+      <div class="studio-top">
+        <div>
+          <h3>Breed Intake Console</h3>
+          <p>Load a dog image, run analysis, and present the top breed candidates with motion-rich visual feedback.</p>
+        </div>
+        <div class="tab-bar">
+          <button class="tab-btn active" type="button" onclick="setTab('upload')">Upload Photo</button>
+          <button class="tab-btn" type="button" onclick="setTab('camera')">Live Camera</button>
+        </div>
+      </div>
+
+      <div class="studio-stage">
+        <div class="intake-card">
+          <div id="upload-panel">
+            <div class="dropzone" id="dropzone">
+              <input type="file" id="file-input" accept="image/*" onchange="handleFile(this.files[0])"/>
+              <div class="dropzone-shell">
+                <div class="dropzone-icon">🐶</div>
+                <h4>Drop A Dog Photo Here</h4>
+                <p>Use a clear photo with the face or body visible for the strongest result. JPG, PNG, and WEBP are supported.</p>
+                <div class="dropzone-meta">
+                  <span>Better spacing</span>
+                  <span>Balanced layout</span>
+                  <span>16 MB max</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="camera-panel">
+            <div class="camera-shell">
+              <video id="cam-video" autoplay muted playsinline></video>
+              <div class="camera-guides">
+                <div class="guide-box"></div>
+                <div class="scan-beam"></div>
+                <div class="camera-readout">
+                  <div>
+                    <strong>Live Framing</strong>
+                    <span id="camera-guide-text">Align the dog's face or body inside the frame.</span>
+                  </div>
+                  <div class="status-pulse" id="camera-guide-state">Ready</div>
+                </div>
+              </div>
+              <div class="countdown-badge" id="countdown-badge">3</div>
+              <div class="camera-status" id="camera-status">
+                <div>
+                  <strong>Camera Standby</strong>
+                  <p>Open the live feed first, then capture a frame and analyze it only if a dog is visible.</p>
+                </div>
+              </div>
+            </div>
+            <div class="cam-row">
+              <button class="btn btn-secondary" id="start-camera-btn" type="button" onclick="startCamera()">Start Camera</button>
+              <button class="btn btn-primary" id="capture-btn" type="button" onclick="capturePhoto()" disabled>Capture Frame</button>
+              <button class="btn btn-secondary" id="countdown-capture-btn" type="button" onclick="startCountdownCapture()" disabled>Countdown Capture</button>
+              <button class="btn btn-secondary" type="button" onclick="stopCamera()">Stop Camera</button>
+            </div>
+            <canvas id="cam-canvas" style="display:none"></canvas>
+          </div>
+
+          <div class="preview-shell" id="preview-wrap">
+            <img id="preview-img" src="" alt="Preview"/>
+            <p>Preview locked. When you start the scan, the right side will transform into a full analysis report with top-3 predictions and live model telemetry.</p>
+          </div>
+
+          <div class="action-row">
+            <button class="btn btn-primary" id="predict-btn" type="button" style="display:none" onclick="predict()">Run Breed Analysis</button>
+            <button class="btn btn-secondary" id="clear-btn" type="button" style="display:none" onclick="clearAll()">Clear Selection</button>
+          </div>
+
+          <div class="loading-shell" id="loading">
+            <div class="loading-head">
+              <strong>Analysis In Progress</strong>
+              <span id="loading-label">Booting pipeline</span>
+            </div>
+            <div class="loading-steps">
+              <div class="loading-step" data-step>
+                <div class="step-dot"></div>
+                <div>Vectorizing HOG descriptors for proxy classical analysis.</div>
+                <div>Stage 1</div>
+              </div>
+              <div class="loading-step" data-step>
+                <div class="step-dot"></div>
+                <div>Running SVM and k-NN telemetry for the sidebar diagnostic view.</div>
+                <div>Stage 2</div>
+              </div>
+              <div class="loading-step" data-step>
+                <div class="step-dot"></div>
+                <div>Scanning multiple views with Google pre-trained deep models.</div>
+                <div>Stage 3</div>
+              </div>
+              <div class="loading-step" data-step>
+                <div class="step-dot"></div>
+                <div>Blending ensemble confidence and preparing the presentation report.</div>
+                <div>Stage 4</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="error-box" id="error-box"></div>
+        </div>
+
+        <div class="result-card">
+          <div class="result-placeholder" id="result-placeholder">
+            <div class="placeholder-stack">
+              <h4>Awaiting Scan</h4>
+              <p>Your analysis report will appear here with larger cards, clearer typography, and more polished proportions than the previous compact layout.</p>
+            </div>
+          </div>
+
+          <div class="analysis-results" id="results">
+            <div class="spotlight">
+              <img id="result-image" class="spotlight-image" src="" alt="Predicted dog"/>
+              <div class="spotlight-copy">
+                <h4>Final Prediction</h4>
+                <h2 id="result-breed">Breed Name</h2>
+                <p id="result-summary">Summary</p>
+                <div class="result-chips">
+                  <span id="result-confidence">0% confidence</span>
+                  <span id="result-mix">Pure breed</span>
+                  <span id="result-tier">High confidence</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="overview-grid">
+              <div class="overview-card">
+                <strong>Ensemble Agreement</strong>
+                <span id="result-agreement">0%</span>
+              </div>
+              <div class="overview-card">
+                <strong>Dog Signal</strong>
+                <span id="result-signal">0%</span>
+              </div>
+              <div class="overview-card">
+                <strong>Views Analyzed</strong>
+                <span id="result-views">0</span>
+              </div>
+              <div class="overview-card">
+                <strong>Pipeline</strong>
+                <span id="result-pipeline">Ensemble</span>
+              </div>
+            </div>
+
+            <div class="subsection">
+              <h3>Top-3 Breed Breakdown</h3>
+              <div class="podium-grid" id="podium-grid"></div>
+            </div>
+
+            <div class="subsection" id="mix-section" style="display:none">
+              <h3>Possible Mix Matches</h3>
+              <div class="mix-grid" id="mix-grid"></div>
+            </div>
+
+            <div class="subsection">
+              <h3>Deep Model Readouts</h3>
+              <div class="deep-grid" id="deep-models"></div>
+            </div>
+
+            <div class="subsection" id="focus-section" style="display:none">
+              <h3>Explainability & Focus Map</h3>
+              <div class="explain-grid">
+                <div class="focus-map-card">
+                  <div class="focus-map-shell">
+                    <img id="focus-map-image" src="" alt="Model focus map"/>
+                  </div>
+                </div>
+                <div class="focus-copy">
+                  <div class="podium-rank">Model Attention</div>
+                  <h4 id="focus-map-title">Ensemble Focus Map</h4>
+                  <p id="focus-map-summary">Bright zones highlight the parts of the image the ensemble used most heavily.</p>
+                  <div class="focus-pill-row" id="focus-map-sources"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="subsection">
+              <h3>Care Snapshot</h3>
+              <div class="care-grid" id="care-grid"></div>
+            </div>
+
+            <div class="health-panel">
+              <h3>Health & Symptom Triage</h3>
+              <p>After breed analysis, you can walk through a symptom checklist for injuries or unusual signs. The response is safety-first and meant to help decide how urgently a veterinarian should be involved.</p>
+
+              <div class="health-form-grid">
+                <div class="health-field">
+                  <label for="health-area">Symptom Area</label>
+                  <select id="health-area" onchange="onHealthAreaChange()"></select>
+                </div>
+                <div class="health-field">
+                  <label for="health-severity">Severity</label>
+                  <select id="health-severity"></select>
+                </div>
+                <div class="health-field">
+                  <label for="health-duration">Duration</label>
+                  <select id="health-duration"></select>
+                </div>
+                <div class="health-field">
+                  <label for="health-age">Age Group</label>
+                  <select id="health-age"></select>
+                </div>
+              </div>
+
+              <div class="health-form-grid" style="grid-template-columns: minmax(0, 1fr);">
+                <div class="health-field">
+                  <label for="health-trigger">Possible Trigger</label>
+                  <select id="health-trigger"></select>
+                </div>
+              </div>
+
+              <div class="health-form-grid">
+                <div class="health-field">
+                  <label for="health-sex">Sex</label>
+                  <select id="health-sex"></select>
+                </div>
+                <div class="health-field">
+                  <label for="health-neuter">Neuter Status</label>
+                  <select id="health-neuter"></select>
+                </div>
+                <div class="health-field">
+                  <label for="health-diet">Diet Context</label>
+                  <select id="health-diet"></select>
+                </div>
+                <div class="health-field">
+                  <label for="health-environment">Environment</label>
+                  <select id="health-environment"></select>
+                </div>
+              </div>
+
+              <div class="symptom-selector">
+                <strong>Select Unusual Symptoms</strong>
+                <div class="symptom-help" id="symptom-help">Choose the signs you are seeing right now. Use multiple selections when needed.</div>
+                <div class="symptom-chips" id="symptom-chips"></div>
+              </div>
+
+              <div class="health-actions">
+                <button class="btn btn-primary" type="button" onclick="runHealthTriage()">Check Symptoms</button>
+                <button class="btn btn-secondary" type="button" onclick="resetHealthTriage()">Clear Health Form</button>
+              </div>
+
+              <div class="health-output" id="health-output"></div>
+            </div>
+
+            <div class="fun-fact" id="fun-fact"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="studio-dashboard">
+        <div class="dashboard-card">
+          <h4>Signal Utilization Graph</h4>
+          <p>Animated graph space keeps the workspace visually active even before a scan begins, then mirrors live dog-signal telemetry once results arrive.</p>
+          <div class="signal-chart">
+            <div class="signal-bars">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <div class="signal-metrics">
+            <div class="signal-metric">
+              <strong>Dog Signal</strong>
+              <span id="dash-dog-signal">0%</span>
+            </div>
+            <div class="signal-metric">
+              <strong>HOG Energy</strong>
+              <span id="dash-hog-energy">--</span>
+            </div>
+            <div class="signal-metric">
+              <strong>Views</strong>
+              <span id="dash-views">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-card">
+          <h4>Capture Flow</h4>
+          <p>The left side now uses its lower zone for a clear stage guide instead of leaving a large empty glass block.</p>
+          <div class="flow-stack">
+            <div class="flow-step">
+              <strong>Step 01</strong>
+              <span>Load Photo Or Start Camera</span>
+              <small>Begin with a direct upload or a live frame from the webcam panel.</small>
+            </div>
+            <div class="flow-step">
+              <strong>Step 02</strong>
+              <span>Confirm A Dog Is In Frame</span>
+              <small>The gate rejects cats, objects, and unclear non-dog content before breed analysis.</small>
+            </div>
+            <div class="flow-step">
+              <strong>Step 03</strong>
+              <span>Run Ensemble Analysis</span>
+              <small>Proxy classical stages animate in parallel while the final answer comes from the Google ensemble.</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-card">
+          <h4>Model Balance</h4>
+          <p>A compact fusion card uses the remaining space to reinforce how the production prediction path is split.</p>
+          <div class="ensemble-donut"></div>
+          <div class="ensemble-list">
+            <div class="ensemble-row"><span>MobileNetV2</span><strong>55%</strong></div>
+            <div class="ensemble-row"><span>EfficientNetB0</span><strong>45%</strong></div>
+            <div class="ensemble-row"><span>Classical Branch</span><strong id="dash-classical-source">Telemetry</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="intel-sidebar glass" id="ml-sidebar">
+      <div class="intel-section">
+        <h4>Pipeline Timeline</h4>
+        <p>The sidebar now shows stage-by-stage model activity instead of misleading classical breed labels.</p>
+        <div class="status-pulse" id="telemetry-status">Idle</div>
+        <div class="intel-line"><span>HOG energy</span><span id="hog-energy">--</span></div>
+        <div class="intel-line"><span>Texture spread</span><span id="hog-texture">--</span></div>
+        <div class="intel-line"><span>Classical source</span><span id="classical-source">Demo fallback</span></div>
+        <div class="intel-line"><span>Classical samples</span><span id="classical-samples">--</span></div>
+        <div class="stage-flow">
+          <div class="stage-card" id="stage-card-0">
+            <strong>Stage 1 · HOG Extraction</strong>
+            <span id="stage-status-0">Idle</span>
+          </div>
+          <div class="stage-card" id="stage-card-1">
+            <strong>Stage 2 · SVM Boundary Pass</strong>
+            <span id="stage-status-1">Idle</span>
+          </div>
+          <div class="stage-card" id="stage-card-2">
+            <strong>Stage 3 · k-NN Neighbor Pass</strong>
+            <span id="stage-status-2">Idle</span>
+          </div>
+          <div class="stage-card" id="stage-card-3">
+            <strong>Stage 4 · Deep Ensemble</strong>
+            <span id="stage-status-3">Idle</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="intel-section">
+        <h4>SVM Stage Activity</h4>
+        <p>Shows how the classical SVM stage is behaving without pretending its breed guess is the final answer.</p>
+        <div class="telemetry-stack">
+          <div class="telemetry-card">
+            <strong>Feature Vector</strong>
+            <span id="svm-main">128-D HOG descriptor</span>
+          </div>
+          <div class="telemetry-card">
+            <strong>Kernel</strong>
+            <span>RBF · C=10</span>
+          </div>
+        </div>
+        <div class="intel-line"><span>Decision margin</span><span id="svm-margin">--</span></div>
+        <div class="intel-line"><span>Support confidence</span><span id="svm-band">--</span></div>
+        <div class="vote-list" id="svm-votes"></div>
+      </div>
+
+      <div class="intel-section">
+        <h4>k-NN Stage Activity</h4>
+        <p>Dynamic neighbor-vote telemetry for the classical reference branch.</p>
+        <div class="telemetry-stack">
+          <div class="telemetry-card">
+            <strong>Neighbors</strong>
+            <span id="knn-main">k = 5 nearest samples</span>
+          </div>
+          <div class="telemetry-card">
+            <strong>Metric</strong>
+            <span>Euclidean distance</span>
+          </div>
+        </div>
+        <div class="intel-line"><span>Vote margin</span><span id="knn-margin">--</span></div>
+        <div class="intel-line"><span>Consensus band</span><span id="knn-band">--</span></div>
+        <div class="vote-list" id="knn-votes"></div>
+      </div>
+
+      <div class="intel-section">
+        <h4>Google Model Ensemble</h4>
+        <p>Actual deep prediction now comes from a stronger multi-model ensemble.</p>
+        <div class="intel-line"><span>Final label</span><span id="ensemble-main">Waiting</span></div>
+        <div class="intel-line"><span>Dog gate</span><span id="dog-gate-main">Standby</span></div>
+        <div class="intel-line"><span>Fine-tuned head</span><span id="fine-tuned-main">Standby</span></div>
+        <div class="vote-list" id="ensemble-models"></div>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let file = null;
+let camStream = null;
+let loadingTimer = null;
+let cameraCountdownTimer = null;
+let activeTab = 'upload';
+let healthQuestionnaire = null;
+let healthSelectedSymptoms = new Set();
+let healthBreedContext = { breed: '', leadBreed: '' };
+let currentPredictionResult = null;
+let currentTriageResult = null;
+
+const dz = document.getElementById('dropzone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+dz.addEventListener('drop', e => {
+  e.preventDefault();
+  dz.classList.remove('over');
+  handleFile(e.dataTransfer.files[0]);
+});
+
+function fillSelect(selectId, items, placeholder = '') {
+  const select = document.getElementById(selectId);
+  select.innerHTML = items.map((item, index) => `
+    <option value="${item.key}" ${index === 0 && !placeholder ? 'selected' : ''}>${item.label}</option>
+  `).join('');
+  if (placeholder) {
+    select.insertAdjacentHTML('afterbegin', `<option value="" selected>${placeholder}</option>`);
+  }
+}
+
+async function loadHealthQuestionnaire() {
+  try {
+    const response = await fetch('/api/health-questionnaire');
+    const data = await response.json();
+    if (!response.ok || !data.success) return;
+
+    healthQuestionnaire = data.questionnaire;
+    fillSelect('health-area', healthQuestionnaire.areas);
+    fillSelect('health-severity', healthQuestionnaire.severity);
+    fillSelect('health-duration', healthQuestionnaire.duration);
+    fillSelect('health-age', healthQuestionnaire.age_groups);
+    fillSelect('health-trigger', healthQuestionnaire.triggers);
+    fillSelect('health-sex', healthQuestionnaire.sex);
+    fillSelect('health-neuter', healthQuestionnaire.neuter_status);
+    fillSelect('health-diet', healthQuestionnaire.diet);
+    fillSelect('health-environment', healthQuestionnaire.environment);
+    onHealthAreaChange();
+  } catch (error) {
+    console.error('Could not load health questionnaire', error);
+  }
+}
+
+function onHealthAreaChange() {
+  if (!healthQuestionnaire) return;
+  const area = document.getElementById('health-area').value || healthQuestionnaire.areas[0].key;
+  const chips = document.getElementById('symptom-chips');
+  healthSelectedSymptoms = new Set();
+  chips.innerHTML = (healthQuestionnaire.symptoms[area] || []).map(item => `
+    <button class="symptom-chip" type="button" data-symptom="${item.key}" onclick="toggleHealthSymptom('${item.key}')">${item.label}</button>
+  `).join('');
+}
+
+function toggleHealthSymptom(symptomKey) {
+  const chip = document.querySelector(`[data-symptom="${symptomKey}"]`);
+  if (!chip) return;
+  chip.classList.toggle('active');
+  if (healthSelectedSymptoms.has(symptomKey)) {
+    healthSelectedSymptoms.delete(symptomKey);
+  } else {
+    healthSelectedSymptoms.add(symptomKey);
+  }
+}
+
+function resetHealthTriage(clearOutput = true) {
+  if (!healthQuestionnaire) return;
+  healthSelectedSymptoms = new Set();
+  currentTriageResult = null;
+  document.getElementById('health-severity').selectedIndex = 0;
+  document.getElementById('health-duration').selectedIndex = 0;
+  document.getElementById('health-age').selectedIndex = 1 >= document.getElementById('health-age').options.length ? 0 : 1;
+  document.getElementById('health-trigger').selectedIndex = 0;
+  document.getElementById('health-sex').selectedIndex = 2 >= document.getElementById('health-sex').options.length ? 0 : 2;
+  document.getElementById('health-neuter').selectedIndex = 2 >= document.getElementById('health-neuter').options.length ? 0 : 2;
+  document.getElementById('health-diet').selectedIndex = 0;
+  document.getElementById('health-environment').selectedIndex = 0;
+  onHealthAreaChange();
+  if (clearOutput) {
+    const output = document.getElementById('health-output');
+    output.style.display = 'none';
+    output.innerHTML = '';
+  }
+}
+
+function renderHealthResult(result) {
+  const output = document.getElementById('health-output');
+  const bannerClass = result.triage_level === 'emergency' ? 'triage-banner is-emergency'
+    : result.triage_level === 'urgent' ? 'triage-banner is-urgent'
+    : 'triage-banner';
+
+  output.innerHTML = `
+    <div class="${bannerClass}">
+      <h4>${result.triage_level.toUpperCase()} RESPONSE</h4>
+      <p>${result.triage_message}</p>
+      <p style="margin-top:.55rem;color:var(--muted)">${result.not_diagnosis}</p>
+    </div>
+    ${result.emergency_signs_present && result.emergency_signs_present.length ? `
+      <div class="medical-note">Emergency flags selected: ${result.emergency_signs_present.join(', ')}. If toxin exposure is possible, ASPCA Animal Poison Control can be reached at ${result.poison_help}.</div>
+    ` : ''}
+    ${result.breed_watchouts && result.breed_watchouts.length ? `
+      <div class="watchout-list">
+        <strong class="section-label">Breed Watchouts</strong>
+        ${result.breed_watchouts.map(note => `<div class="match-card"><p>${note}</p></div>`).join('')}
+      </div>
+    ` : ''}
+    ${result.breed_actions && result.breed_actions.length ? `
+      <div class="watchout-list">
+        <strong class="section-label">Breed-Specific Actions</strong>
+        ${result.breed_actions.map(note => `<div class="match-card"><p>${note}</p></div>`).join('')}
+      </div>
+    ` : ''}
+    <div class="context-grid">
+      <div class="context-card">
+        <strong class="section-label">Case Intake</strong>
+        <p>
+          ${result.area_label || result.area}<br>
+          ${result.severity_label || result.severity} severity · ${result.duration_label || result.duration}<br>
+          ${result.age_group_label || result.age_group} · ${result.sex_label || result.sex} · ${result.neuter_status_label || result.neuter_status}
+        </p>
+      </div>
+      <div class="context-card">
+        <strong class="section-label">Lifestyle Context</strong>
+        <p>
+          Trigger: ${result.trigger_label || result.trigger}<br>
+          Diet: ${result.diet_label || result.diet}<br>
+          Environment: ${result.environment_label || result.environment}
+        </p>
+      </div>
+    </div>
+    ${result.history_context && result.history_context.length ? `
+      <div class="watchout-list">
+        <strong class="section-label">History Context Notes</strong>
+        ${result.history_context.map(note => `<div class="match-card"><p>${note}</p></div>`).join('')}
+      </div>
+    ` : ''}
+    <div class="match-grid">
+      <strong class="section-label">Most Relevant Triage Matches</strong>
+      ${result.top_matches.map(match => `
+        <div class="match-card">
+          <h4>${match.label}</h4>
+          <p>${match.summary}</p>
+          <div class="match-list">
+            <div><strong style="display:block;color:var(--accent3);margin-bottom:.25rem">What To Do Now</strong>${match.home_care.join(' ')}</div>
+            <div><strong style="display:block;color:var(--accent3);margin-bottom:.25rem">Avoid</strong>${match.avoid.join(' ')}</div>
+            <div><strong style="display:block;color:var(--accent3);margin-bottom:.25rem">Vet Timing</strong>${match.vet_when}</div>
+            <div><strong style="display:block;color:var(--accent3);margin-bottom:.25rem">Medication Guidance</strong>${match.medication}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    ${result.vet_discussion_topics && result.vet_discussion_topics.length ? `
+      <div class="watchout-list">
+        <strong class="section-label">Good Vet Discussion Topics</strong>
+        ${result.vet_discussion_topics.map(topic => `<div class="match-card"><p>${topic}</p></div>`).join('')}
+      </div>
+    ` : ''}
+    <div class="health-output-actions">
+      <button class="btn btn-primary" type="button" onclick="downloadVetSummary()">Download Vet Handoff Summary</button>
+    </div>
+    <div class="medical-note">Medication safety: DogLens does not auto-prescribe medicines or dosages. Human pain medicines and random leftover pet medicines can be dangerous. Use this section to decide urgency and prepare better questions for your veterinarian.</div>
+  `;
+  output.style.display = 'block';
+}
+
+async function runHealthTriage() {
+  if (!healthQuestionnaire) {
+    showError('Health questionnaire is still loading. Try again in a moment.');
+    return;
+  }
+  if (!healthBreedContext.breed) {
+    showError('Run breed analysis first so the symptom checker has breed context.');
+    return;
+  }
+  if (!healthSelectedSymptoms.size) {
+    showError('Choose at least one symptom from the health checklist.');
+    return;
+  }
+
+  const payload = {
+    breed: healthBreedContext.breed,
+    lead_breed: healthBreedContext.leadBreed,
+    area: document.getElementById('health-area').value,
+    severity: document.getElementById('health-severity').value,
+    duration: document.getElementById('health-duration').value,
+    age_group: document.getElementById('health-age').value,
+    trigger: document.getElementById('health-trigger').value,
+    sex: document.getElementById('health-sex').value,
+    neuter_status: document.getElementById('health-neuter').value,
+    diet: document.getElementById('health-diet').value,
+    environment: document.getElementById('health-environment').value,
+    symptoms: Array.from(healthSelectedSymptoms),
+  };
+
+  try {
+    const response = await fetch('/api/health-triage', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+      showError(data.error || 'Could not evaluate these symptoms.');
+      return;
+    }
+    currentTriageResult = data.result;
+    renderHealthResult(data.result);
+  } catch (error) {
+    console.error(error);
+    showError('Network error while checking symptoms. Please try again.');
+  }
+}
+
+async function downloadVetSummary() {
+  if (!currentPredictionResult) {
+    showError('Run breed analysis first so DogLens can build a vet handoff summary.');
+    return;
+  }
+  if (!currentTriageResult) {
+    showError('Complete the symptom triage first so the export includes the current case details.');
+    return;
+  }
+
+  try {
+    const response = await fetch('/api/health-handoff', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        prediction: currentPredictionResult,
+        triage: currentTriageResult,
+      }),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+      showError(data.error || 'Could not prepare the vet handoff summary.');
+      return;
+    }
+
+    const safeBreed = (currentTriageResult.breed || currentPredictionResult.top_breed || 'dog')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    const blob = new Blob([data.summary], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `doglens-vet-summary-${safeBreed || 'case'}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  } catch (error) {
+    console.error(error);
+    showError('Network error while preparing the vet handoff summary.');
+  }
+}
+
+function setTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.tab-btn').forEach((button, index) => {
+    button.classList.toggle('active', tab === 'upload' ? index === 0 : index === 1);
+  });
+  document.getElementById('upload-panel').style.display = tab === 'upload' ? 'block' : 'none';
+  document.getElementById('camera-panel').style.display = tab === 'camera' ? 'block' : 'none';
+  if (tab === 'camera') {
+    setCameraStatus('Camera Standby', 'Click "Start Camera" to show the real live feed, then capture a frame for dog analysis.');
+    setCameraGuide('Ready', 'Align the dog\'s face or body inside the frame.');
+  } else {
+    clearCameraCountdown();
+    stopCamera();
+  }
+}
+
+function toggleSidebar() {
+  document.getElementById('identify-workspace').classList.toggle('sidebar-hidden');
+}
+
+function handleFile(selectedFile) {
+  if (!selectedFile) return;
+  file = selectedFile;
+  showPreview(URL.createObjectURL(selectedFile));
+}
+
+function showPreview(url) {
+  document.getElementById('preview-img').src = url;
+  document.getElementById('preview-wrap').style.display = 'block';
+  document.getElementById('predict-btn').style.display = '';
+  document.getElementById('clear-btn').style.display = '';
+  document.getElementById('error-box').style.display = 'none';
+  if (activeTab === 'camera') {
+    setCameraGuide('Preview', 'Captured still ready. Run analysis to verify the dog gate and breed result.');
+  }
+}
+
+function setCameraStatus(title, message, mode = 'default', hidden = false) {
+  const status = document.getElementById('camera-status');
+  status.classList.toggle('hidden', hidden);
+  status.classList.toggle('error', mode === 'error');
+  status.innerHTML = `
+    <div>
+      <strong>${title}</strong>
+      <p>${message}</p>
+    </div>
+  `;
+}
+
+function setCameraGuide(state, text) {
+  document.getElementById('camera-guide-state').textContent = state;
+  document.getElementById('camera-guide-text').textContent = text;
+}
+
+function clearCameraCountdown() {
+  clearInterval(cameraCountdownTimer);
+  cameraCountdownTimer = null;
+  const badge = document.getElementById('countdown-badge');
+  badge.classList.remove('visible');
+  badge.textContent = '3';
+}
+
+async function startCamera() {
+  const video = document.getElementById('cam-video');
+  const captureButton = document.getElementById('capture-btn');
+  const countdownButton = document.getElementById('countdown-capture-btn');
+  const startButton = document.getElementById('start-camera-btn');
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    setCameraStatus('Camera Unsupported', 'This browser does not expose a camera stream API.', 'error');
+    setCameraGuide('Blocked', 'The browser does not expose a live camera API.');
+    return;
+  }
+
+  if (camStream) {
+    setCameraStatus('Camera Live', 'Your real camera feed is active.', 'default', true);
+    captureButton.disabled = false;
+    countdownButton.disabled = false;
+    startButton.disabled = true;
+    setCameraGuide('Tracking', 'Align the dog inside the frame and capture when the subject is stable.');
+    return;
+  }
+
+  captureButton.disabled = true;
+  countdownButton.disabled = true;
+  startButton.disabled = true;
+  setCameraStatus('Requesting Access', 'Allow camera access in the browser prompt to display the live feed.');
+  setCameraGuide('Requesting', 'Waiting for camera permission so the live scan can begin.');
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: 'user',
+        width: { ideal: 1280 },
+        height: { ideal: 720 }
+      },
+      audio: false
+    });
+    camStream = stream;
+    video.srcObject = stream;
+    await video.play().catch(() => {});
+    video.onloadedmetadata = () => {
+      video.play().catch(() => {});
+    };
+    video.onplaying = () => {
+      if (activeTab === 'camera') {
+        setCameraStatus('Camera Live', 'Your real camera feed is active. If a dog is in frame, click capture and then analyze.', 'default', true);
+        setCameraGuide('Tracking', 'Keep the dog face or body inside the frame guide, then capture a clean still.');
+      }
+    };
+    setCameraStatus('Camera Live', 'Your real camera feed is active. If a dog is in frame, click capture and then analyze.', 'default', true);
+    captureButton.disabled = false;
+    countdownButton.disabled = false;
+    startButton.disabled = true;
+  } catch (error) {
+    console.error(error);
+    startButton.disabled = false;
+    setCameraStatus('Camera Error', 'Could not start the live feed. Check browser permission and confirm no other app is blocking the camera.', 'error');
+    setCameraGuide('Error', 'Camera access failed. Check browser permission or other apps using the webcam.');
+  }
+}
+
+function stopCamera() {
+  const startButton = document.getElementById('start-camera-btn');
+  clearCameraCountdown();
+  if (camStream) {
+    camStream.getTracks().forEach(track => track.stop());
+    camStream = null;
+  }
+  const video = document.getElementById('cam-video');
+  video.pause();
+  video.srcObject = null;
+  document.getElementById('capture-btn').disabled = true;
+  document.getElementById('countdown-capture-btn').disabled = true;
+  startButton.disabled = false;
+  setCameraGuide('Ready', 'Align the dog\'s face or body inside the frame.');
+  if (activeTab === 'camera') {
+    setCameraStatus('Camera Stopped', 'Click "Start Camera" to request the live feed again.', 'default');
+  }
+}
+
+function startCountdownCapture() {
+  const video = document.getElementById('cam-video');
+  if (!camStream || !video.videoWidth || !video.videoHeight) {
+    setCameraStatus('No Live Feed', 'Wait for the real camera stream to appear before capturing.', 'error');
+    setCameraGuide('Blocked', 'The live feed has to be active before countdown capture can run.');
+    return;
+  }
+
+  clearCameraCountdown();
+  const badge = document.getElementById('countdown-badge');
+  let count = 3;
+  badge.textContent = String(count);
+  badge.classList.add('visible');
+  setCameraGuide('Countdown', 'Hold the frame steady. DogLens will capture automatically.');
+
+  cameraCountdownTimer = setInterval(() => {
+    count -= 1;
+    if (count <= 0) {
+      clearCameraCountdown();
+      capturePhoto();
+      setCameraGuide('Captured', 'Frame captured. Review the still and run analysis when ready.');
+      return;
+    }
+    badge.textContent = String(count);
+  }, 700);
+}
+
+function capturePhoto() {
+  const video = document.getElementById('cam-video');
+  if (!camStream || !video.videoWidth || !video.videoHeight) {
+    setCameraStatus('No Live Feed', 'Wait for the real camera stream to appear before capturing.', 'error');
+    return;
+  }
+  const canvas = document.getElementById('cam-canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  canvas.toBlob(blob => {
+    file = new File([blob], 'capture.jpg', { type: 'image/jpeg' });
+    showPreview(URL.createObjectURL(blob));
+    setCameraGuide('Captured', 'Preview locked. Run the dog gate and breed analysis on this still frame.');
+  }, 'image/jpeg', 0.95);
+}
+
+function resetTelemetry() {
+  document.getElementById('telemetry-status').textContent = 'Idle';
+  document.getElementById('ensemble-main').textContent = 'Waiting';
+  document.getElementById('dog-gate-main').textContent = 'Standby';
+  document.getElementById('fine-tuned-main').textContent = 'Standby';
+  document.getElementById('hog-energy').textContent = '--';
+  document.getElementById('hog-texture').textContent = '--';
+  document.getElementById('dash-dog-signal').textContent = '0%';
+  document.getElementById('dash-hog-energy').textContent = '--';
+  document.getElementById('dash-views').textContent = '0';
+  document.getElementById('dash-classical-source').textContent = 'Telemetry';
+  document.getElementById('classical-source').textContent = 'Demo fallback';
+  document.getElementById('classical-samples').textContent = '--';
+  document.getElementById('svm-main').textContent = '128-D HOG descriptor';
+  document.getElementById('svm-margin').textContent = '--';
+  document.getElementById('svm-band').textContent = '--';
+  document.getElementById('knn-main').textContent = 'k = 5 nearest samples';
+  document.getElementById('knn-margin').textContent = '--';
+  document.getElementById('knn-band').textContent = '--';
+  document.getElementById('svm-votes').innerHTML = '';
+  document.getElementById('knn-votes').innerHTML = '';
+  document.getElementById('ensemble-models').innerHTML = '';
+  setPipelineStageState(-1, 'idle');
+}
+
+function setPipelineStageState(activeIndex, mode = 'idle') {
+  const idleLabels = ['Idle', 'Idle', 'Idle', 'Idle'];
+  const loadingLabels = ['Running feature scan', 'Waiting kernel pass', 'Waiting neighbor pass', 'Waiting deep fusion'];
+  const doneLabels = ['Feature scan complete', 'Kernel pass complete', 'Neighbor pass complete', 'Fusion complete'];
+  const rejectLabels = ['Feature scan complete', 'Kernel check complete', 'Neighbor check complete', 'Dog gate rejected'];
+
+  const labels = mode === 'loading' ? loadingLabels : mode === 'done' ? doneLabels : mode === 'reject' ? rejectLabels : idleLabels;
+
+  for (let i = 0; i < 4; i++) {
+    const card = document.getElementById(`stage-card-${i}`);
+    const text = document.getElementById(`stage-status-${i}`);
+    card.classList.remove('is-active', 'is-done');
+
+    if (mode === 'loading') {
+      if (i < activeIndex) card.classList.add('is-done');
+      if (i === activeIndex) card.classList.add('is-active');
+    } else if (mode === 'done' || mode === 'reject') {
+      if (mode === 'done' || i < 3) card.classList.add('is-done');
+      if (mode === 'reject' && i === 3) card.classList.add('is-active');
+    }
+
+    if (mode === 'loading') {
+      if (i < activeIndex) text.textContent = doneLabels[i];
+      else if (i === activeIndex) text.textContent = loadingLabels[i];
+      else text.textContent = i === activeIndex + 1 ? labels[i] : 'Queued';
+    } else {
+      text.textContent = labels[i];
+    }
+  }
+}
+
+function confidenceBand(value) {
+  if (value >= 70) return 'High';
+  if (value >= 45) return 'Medium';
+  if (value > 0) return 'Low';
+  return '--';
+}
+
+function renderTelemetryBars(targetId, items) {
+  const target = document.getElementById(targetId);
+  target.innerHTML = (items || []).map(item => `
+    <div class="vote-item">
+      <div>${item.label}</div>
+      <small>${item.value}%</small>
+      <div class="mini-track"><span data-width="${item.value}%"></span></div>
+    </div>
+  `).join('');
+}
+
+function hydrateTelemetry(data) {
+  const analysis = data.analysis || {};
+  document.getElementById('telemetry-status').textContent = data.success ? 'Synced' : 'Rejected';
+  document.getElementById('dog-gate-main').textContent = data.success ? 'Passed' : 'Rejected';
+  document.getElementById('fine-tuned-main').textContent = analysis.fine_tuned_source === 'active' ? 'Active' : 'Standby';
+  document.getElementById('hog-energy').textContent = analysis.hog_energy ?? '--';
+  document.getElementById('hog-texture').textContent = analysis.hog_texture ?? '--';
+  document.getElementById('dash-dog-signal').textContent = `${analysis.dog_signal ?? 0}%`;
+  document.getElementById('dash-hog-energy').textContent = analysis.hog_energy ?? '--';
+  document.getElementById('dash-views').textContent = analysis.views_analyzed ?? 0;
+  document.getElementById('dash-classical-source').textContent = analysis.classical_source === 'trained-artifacts' ? 'Trained' : 'Telemetry';
+  document.getElementById('classical-source').textContent = analysis.classical_source === 'trained-artifacts' ? 'Trained artifacts' : 'Demo fallback';
+  document.getElementById('classical-samples').textContent = analysis.classical_samples ?? '--';
+
+  if (data.svm_result) {
+    document.getElementById('svm-main').textContent = '128-D HOG descriptor active';
+    document.getElementById('svm-margin').textContent = `${data.svm_result.margin}%`;
+    document.getElementById('svm-band').textContent = confidenceBand(data.svm_result.confidence);
+    renderTelemetryBars('svm-votes', [
+      { label: 'Vector readiness', value: 100 },
+      { label: 'Kernel certainty', value: Math.min(100, Math.round(data.svm_result.confidence)) },
+      { label: 'Margin stability', value: Math.min(100, Math.round(data.svm_result.margin * 10)) },
+    ]);
+  }
+
+  if (data.knn_result) {
+    document.getElementById('knn-main').textContent = 'k = 5 nearest samples';
+    document.getElementById('knn-margin').textContent = `${data.knn_result.margin}%`;
+    document.getElementById('knn-band').textContent = confidenceBand(data.knn_result.confidence);
+    renderTelemetryBars('knn-votes', [
+      { label: 'Neighbor agreement', value: Math.min(100, Math.round(data.knn_result.confidence)) },
+      { label: 'Distance confidence', value: Math.min(100, Math.round(data.knn_result.margin * 10)) },
+      { label: 'Vote consistency', value: Math.min(100, Math.max(18, Math.round(data.knn_result.confidence * 0.8))) },
+    ]);
+  }
+
+  if (data.deep_models) {
+    document.getElementById('ensemble-main').textContent = data.success ? data.top_breed : 'Not a dog';
+    renderVoteList('ensemble-models', data.deep_models.map(model => ({
+      breed: `${model.label}: ${model.overall_label || model.breed}`,
+      confidence: model.overall_confidence || model.confidence,
+    })));
+  }
+}
+
+function setLoading(active) {
+  const loading = document.getElementById('loading');
+  const steps = Array.from(document.querySelectorAll('[data-step]'));
+  const label = document.getElementById('loading-label');
+
+  clearInterval(loadingTimer);
+  steps.forEach(step => step.classList.remove('active', 'done'));
+
+  if (!active) {
+    loading.style.display = 'none';
+    return;
+  }
+
+  loading.style.display = 'block';
+  setPipelineStageState(0, 'loading');
+  const labels = [
+    'Extracting HOG features',
+    'Running proxy classical models',
+    'Scanning deep ensemble views',
+    'Preparing presentation report',
+  ];
+  let index = 0;
+  steps[0].classList.add('active');
+  label.textContent = labels[0];
+
+  loadingTimer = setInterval(() => {
+    steps.forEach((step, stepIndex) => {
+      step.classList.toggle('done', stepIndex < index);
+      step.classList.toggle('active', stepIndex === index);
+    });
+    setPipelineStageState(index, 'loading');
+    label.textContent = labels[index] || labels[labels.length - 1];
+    index = (index + 1) % steps.length;
+  }, 850);
+}
+
+async function predict() {
+  if (!file) return;
+
+  currentPredictionResult = null;
+  currentTriageResult = null;
+  healthBreedContext = { breed: '', leadBreed: '' };
+  resetHealthTriage();
+  document.getElementById('error-box').style.display = 'none';
+  document.getElementById('predict-btn').disabled = true;
+  document.getElementById('result-placeholder').style.display = 'none';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('telemetry-status').textContent = 'Live';
+  setLoading(true);
+
+  const formData = new FormData();
+  formData.append('image', file);
+
+  try {
+    const response = await fetch('/api/predict', { method: 'POST', body: formData });
+    const data = await response.json();
+    setLoading(false);
+    document.getElementById('predict-btn').disabled = false;
+
+    if (!data.success) {
+      hydrateTelemetry(data);
+      setPipelineStageState(3, 'reject');
+      showError(data.error);
+      document.getElementById('result-placeholder').style.display = 'grid';
+      return;
+    }
+
+    renderResults(data);
+  } catch (error) {
+    setLoading(false);
+    document.getElementById('predict-btn').disabled = false;
+    showError('Network error. Please try again.');
+    document.getElementById('result-placeholder').style.display = 'grid';
+    resetTelemetry();
+  }
+}
+
+function showError(message) {
+  const box = document.getElementById('error-box');
+  box.textContent = 'Warning: ' + message;
+  box.style.display = 'block';
+}
+
+function renderVoteList(targetId, votes) {
+  const target = document.getElementById(targetId);
+  target.innerHTML = (votes || []).map(vote => `
+    <div class="vote-item">
+      <div>${vote.breed}</div>
+      <small>${vote.confidence}%</small>
+      <div class="mini-track"><span data-width="${vote.confidence}%"></span></div>
+    </div>
+  `).join('');
+}
+
+function renderResults(data) {
+  const analysis = data.analysis || {};
+  const mixCandidates = data.mix_candidates || [];
+  const explainability = data.explainability || {};
+  const leadBreed = data.lead_breed || (data.top3 && data.top3[0] ? data.top3[0].breed : data.top_breed);
+  currentPredictionResult = data;
+  healthBreedContext = {
+    breed: data.top_breed,
+    leadBreed,
+  };
+  resetHealthTriage();
+
+  document.getElementById('result-image').src = data.image_url;
+  document.getElementById('result-breed').textContent = data.top_breed;
+  document.getElementById('result-summary').textContent = data.is_mixed && mixCandidates.length
+    ? `${mixCandidates[0].label} is the strongest mixed-breed blend from the ensemble. The dominant parent signals are ${mixCandidates[0].parents[0]} and ${mixCandidates[0].parents[1]}.`
+    : `${leadBreed} is the strongest ensemble match from the current scan. The final card now emphasizes clarity, hierarchy, and demo-friendly visual rhythm.`;
+  document.getElementById('result-confidence').textContent = `${data.confidence}% confidence`;
+  document.getElementById('result-mix').textContent = data.is_mixed && mixCandidates.length ? mixCandidates[0].label : 'Single-breed lead';
+  document.getElementById('result-tier').textContent = analysis.confidence_tier || 'Confidence ready';
+  document.getElementById('result-agreement').textContent = `${analysis.agreement_score || 0}%`;
+  document.getElementById('result-signal').textContent = `${analysis.dog_signal || 0}%`;
+  document.getElementById('result-views').textContent = analysis.views_analyzed || 0;
+  document.getElementById('result-pipeline').textContent = data.is_mixed ? '2-model mix fusion' : '2-model fusion';
+
+  document.getElementById('podium-grid').innerHTML = data.top3.map((breed, index) => `
+    <div class="podium-card">
+      <div class="podium-rank">Rank 0${index + 1}</div>
+      <h4>${breed.breed}</h4>
+      <p>${breed.confidence}% blended confidence from the presentation ensemble.</p>
+      <div class="confidence-track"><div class="confidence-fill" data-width="${breed.confidence}"></div></div>
+    </div>
+  `).join('');
+
+  const mixSection = document.getElementById('mix-section');
+  const mixGrid = document.getElementById('mix-grid');
+  if (data.is_mixed && mixCandidates.length) {
+    mixSection.style.display = 'block';
+    mixGrid.innerHTML = mixCandidates.map((mix, index) => `
+      <div class="podium-card">
+        <div class="podium-rank">Mix 0${index + 1}</div>
+        <h4>${mix.label}</h4>
+        <p>${mix.confidence}% blended mix confidence · parents ${mix.parents[0]} and ${mix.parents[1]}.</p>
+        <div class="confidence-track"><div class="confidence-fill" data-width="${mix.confidence}"></div></div>
+      </div>
+    `).join('');
+  } else {
+    mixSection.style.display = 'none';
+    mixGrid.innerHTML = '';
+  }
+
+  const models = data.deep_models || [];
+  document.getElementById('deep-models').innerHTML = models.map(model => `
+    <div class="deep-card">
+      <div class="podium-rank">${model.label}</div>
+      <h4>${model.breed}</h4>
+      <p>${model.confidence}% dog-only confidence · dog signal ${model.dog_score}%</p>
+      <div class="confidence-track"><div class="confidence-fill" data-width="${model.confidence}"></div></div>
+    </div>
+  `).join('');
+
+  const focusSection = document.getElementById('focus-section');
+  if (explainability.overlay_url) {
+    focusSection.style.display = 'block';
+    document.getElementById('focus-map-image').src = explainability.overlay_url;
+    document.getElementById('focus-map-summary').textContent = explainability.summary || 'Bright zones highlight the parts of the image the ensemble used most heavily.';
+    document.getElementById('focus-map-title').textContent = analysis.fine_tuned_source === 'active'
+      ? 'Ensemble + Fine-Tuned Focus Map'
+      : 'Ensemble Focus Map';
+    document.getElementById('focus-map-sources').innerHTML = (explainability.focus_sources || []).map(source => `
+      <span>${source.label} · ${source.weight}%</span>
+    `).join('');
+  } else {
+    focusSection.style.display = 'none';
+    document.getElementById('focus-map-image').src = '';
+    document.getElementById('focus-map-sources').innerHTML = '';
+  }
+
+  const care = data.care_tips;
+  document.getElementById('care-grid').innerHTML = `
+    <div class="care-item"><strong>Exercise</strong><p>${care.exercise}</p></div>
+    <div class="care-item"><strong>Grooming</strong><p>${care.grooming}</p></div>
+    <div class="care-item"><strong>Temperament</strong><p>${care.temperament}</p></div>
+    <div class="care-item"><strong>Diet</strong><p>${care.diet}</p></div>
+    <div class="care-item"><strong>Lifespan</strong><p>${care.lifespan}</p></div>
+    <div class="care-item"><strong>Pipeline Note</strong><p>${analysis.pipeline || 'HOG to deep ensemble pipeline active.'} Fine-tuned head: ${analysis.fine_tuned_source === 'active' ? 'active refinement layer' : 'standby'}.</p></div>
+  `;
+  document.getElementById('fun-fact').innerHTML = `<b>Fun fact:</b> ${care.fun_fact}`;
+
+  hydrateTelemetry(data);
+  setPipelineStageState(4, 'done');
+
+  document.getElementById('results').style.display = 'grid';
+  document.getElementById('result-placeholder').style.display = 'none';
+
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.confidence-fill, .mini-track span').forEach(bar => {
+      const width = bar.dataset.width || bar.style.width;
+      bar.style.width = typeof width === 'string' ? width : `${width}%`;
+    });
+  });
+}
+
+function clearAll() {
+  file = null;
+  currentPredictionResult = null;
+  currentTriageResult = null;
+  clearCameraCountdown();
+  healthBreedContext = { breed: '', leadBreed: '' };
+  document.getElementById('file-input').value = '';
+  document.getElementById('preview-wrap').style.display = 'none';
+  document.getElementById('predict-btn').style.display = 'none';
+  document.getElementById('clear-btn').style.display = 'none';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('mix-section').style.display = 'none';
+  document.getElementById('mix-grid').innerHTML = '';
+  document.getElementById('focus-section').style.display = 'none';
+  document.getElementById('focus-map-image').src = '';
+  document.getElementById('focus-map-sources').innerHTML = '';
+  document.getElementById('result-placeholder').style.display = 'grid';
+  document.getElementById('error-box').style.display = 'none';
+  resetHealthTriage();
+  resetTelemetry();
+}
+
+loadHealthQuestionnaire();
+</script>
+{% endblock %}

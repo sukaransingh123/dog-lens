@@ -1,0 +1,523 @@
+{% extends "base.html" %}
+{% block title %}History — DogLens{% endblock %}
+{% block extra_css %}
+<style>
+.history-page {
+  padding: 1.75rem 0 3.25rem;
+}
+.history-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(420px, .92fr);
+  gap: 1.1rem;
+}
+.history-copy,
+.history-visual,
+.summary-panel {
+  padding: 2rem;
+}
+.history-kicker {
+  display: inline-flex;
+  padding: .55rem .95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(128, 197, 255, 0.18);
+  background: rgba(89, 199, 255, 0.08);
+  color: var(--accent3);
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.history-copy h1 {
+  margin-top: 1rem;
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(2.4rem, 4.8vw, 4.4rem);
+  line-height: 1;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.history-copy h1 span {
+  color: var(--accent3);
+}
+.history-copy p {
+  margin-top: .95rem;
+  max-width: 42rem;
+  color: #b6cadf;
+  line-height: 1.8;
+}
+.history-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .8rem;
+  margin-top: 1.4rem;
+}
+.history-stat {
+  padding: 1rem;
+  border-radius: 20px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(128, 197, 255, 0.12);
+}
+.history-stat strong {
+  display: block;
+  color: var(--accent3);
+  font-size: 1.4rem;
+  margin-bottom: .2rem;
+}
+.history-stat span {
+  color: var(--muted);
+  font-size: .82rem;
+  line-height: 1.55;
+}
+.history-visual {
+  position: relative;
+  min-height: 320px;
+  overflow: hidden;
+}
+.visual-bars {
+  position: absolute;
+  inset: 1.2rem;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: .75rem;
+  align-items: end;
+}
+.visual-bars span {
+  display: block;
+  border-radius: 18px 18px 8px 8px;
+  background: linear-gradient(180deg, rgba(142, 243, 255, 0.85), rgba(45, 125, 255, 0.24));
+  box-shadow: 0 0 26px rgba(89, 199, 255, 0.2);
+  animation: barPulse 4.6s ease-in-out infinite;
+}
+.visual-bars span:nth-child(1) { height: 42%; }
+.visual-bars span:nth-child(2) { height: 68%; animation-delay: .3s; }
+.visual-bars span:nth-child(3) { height: 88%; animation-delay: .6s; }
+.visual-bars span:nth-child(4) { height: 60%; animation-delay: .9s; }
+.visual-bars span:nth-child(5) { height: 76%; animation-delay: 1.2s; }
+.visual-overlay {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  padding: 1rem;
+  border-radius: 22px;
+  background: rgba(2, 12, 23, 0.64);
+  border: 1px solid rgba(128, 197, 255, 0.14);
+}
+.visual-overlay strong {
+  display: block;
+  color: var(--accent3);
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  margin-bottom: .35rem;
+}
+.visual-overlay span {
+  color: var(--text);
+  font-size: .95rem;
+  font-weight: 700;
+}
+.summary-panel {
+  margin-top: 1rem;
+}
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .85rem;
+}
+.summary-card {
+  padding: 1rem;
+  border-radius: 20px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(128, 197, 255, 0.12);
+}
+.summary-card strong {
+  display: block;
+  color: var(--accent3);
+  font-size: .74rem;
+  text-transform: uppercase;
+  letter-spacing: .11em;
+  margin-bottom: .45rem;
+}
+.summary-card span {
+  color: white;
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+.history-grid {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1rem;
+}
+.history-card {
+  padding: 1rem;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: .95rem;
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+  cursor: pointer;
+}
+.history-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.22);
+}
+.history-card.is-open {
+  border-color: rgba(142, 243, 255, 0.28);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.22), inset 0 0 0 1px rgba(142, 243, 255, 0.08);
+}
+.history-thumb {
+  width: 100%;
+  aspect-ratio: 1.25 / 1;
+  border-radius: 20px;
+  overflow: hidden;
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(128, 197, 255, 0.14);
+  display: grid;
+  place-items: center;
+  font-size: 3rem;
+}
+.history-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.history-top {
+  display: flex;
+  justify-content: space-between;
+  gap: .8rem;
+  align-items: flex-start;
+}
+.history-breed {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.history-time {
+  color: var(--muted);
+  font-size: .78rem;
+}
+.history-confidence {
+  margin-top: .35rem;
+  color: var(--accent3);
+  font-size: .92rem;
+  font-weight: 700;
+}
+.history-badge {
+  display: inline-flex;
+  margin-top: .55rem;
+  padding: .35rem .62rem;
+  border-radius: 999px;
+  font-size: .74rem;
+  font-weight: 700;
+}
+.history-badge.pure {
+  color: #87ffd1;
+  background: rgba(10, 55, 44, .45);
+  border: 1px solid rgba(87,243,177,.22);
+}
+.history-badge.mixed {
+  color: #ffe39b;
+  background: rgba(64, 41, 3, .45);
+  border: 1px solid rgba(255, 215, 106, .22);
+}
+.history-actions {
+  display: flex;
+  gap: .65rem;
+  justify-content: space-between;
+  align-items: center;
+}
+.expand-hint {
+  color: var(--muted);
+  font-size: .8rem;
+}
+.icon-btn {
+  padding: .6rem .8rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 84, 142, 0.18);
+  background: rgba(255, 84, 142, 0.08);
+  color: #ff9abf;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: .78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.history-models,
+.history-details,
+.top3-list {
+  padding: .9rem;
+  border-radius: 18px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(128, 197, 255, 0.1);
+  color: var(--muted);
+  line-height: 1.7;
+  font-size: .84rem;
+}
+.history-details {
+  display: none;
+  gap: .8rem;
+}
+.history-card.is-open .history-details {
+  display: grid;
+}
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .7rem;
+}
+.detail-box {
+  padding: .8rem;
+  border-radius: 16px;
+  background: rgba(255,255,255,.02);
+  border: 1px solid rgba(128, 197, 255, 0.08);
+}
+.detail-box strong,
+.top3-list strong {
+  display: block;
+  color: var(--accent3);
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  margin-bottom: .3rem;
+}
+.detail-box span {
+  color: var(--text);
+  font-weight: 700;
+}
+.top3-list ul {
+  list-style: none;
+  display: grid;
+  gap: .45rem;
+  margin-top: .55rem;
+}
+.top3-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: .8rem;
+  color: var(--text);
+}
+.top3-list li span:last-child {
+  color: var(--accent3);
+  font-weight: 700;
+}
+.empty-state {
+  padding: 4rem 1rem;
+  text-align: center;
+}
+.empty-orb {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 1rem;
+  border-radius: 32px;
+  background: linear-gradient(135deg, rgba(142, 243, 255, 0.2), rgba(45, 125, 255, 0.42));
+  box-shadow: 0 0 44px rgba(89, 199, 255, 0.24);
+}
+.empty-state h3 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.35rem;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.empty-state p {
+  margin: .8rem auto 1.4rem;
+  max-width: 30rem;
+  color: var(--muted);
+  line-height: 1.8;
+}
+@keyframes barPulse {
+  0%, 100% { transform: scaleY(1); opacity: .65; }
+  50% { transform: scaleY(1.06); opacity: 1; }
+}
+@media (max-width: 1080px) {
+  .history-hero {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .history-page {
+    padding-top: 1rem;
+  }
+  .history-copy,
+  .history-visual,
+  .summary-panel {
+    padding: 1rem;
+  }
+  .history-stats,
+  .summary-grid,
+  .details-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="history-page page-container">
+  <div class="history-hero">
+    <div class="history-copy glass fade-up">
+      <div class="history-kicker">Prediction Archive</div>
+      <h1>Scan History <span>With Better Structure</span></h1>
+      <p>Every saved result can now expand into its previous details, and you can delete specific entries directly from the archive.</p>
+
+      <div class="history-stats">
+        <div class="history-stat">
+          <strong>{{ predictions|length }}</strong>
+          <span>Total scans recorded in your personal archive.</span>
+        </div>
+        <div class="history-stat">
+          <strong>{{ predictions|selectattr('is_mixed','equalto',1)|list|length }}</strong>
+          <span>Predictions marked as mixed-breed possibilities.</span>
+        </div>
+        <div class="history-stat">
+          <strong>{% if predictions %}{{ "%.0f"|format(predictions|map(attribute='confidence')|list|sum / predictions|length) }}%{% else %}0%{% endif %}</strong>
+          <span>Average confidence across the saved scans.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="history-visual glass fade-up" style="animation-delay:.08s">
+      <div class="visual-bars">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="visual-overlay">
+        <strong>Interactive Archive</strong>
+        <span>Click any saved result to open its previous scan details.</span>
+      </div>
+    </div>
+  </div>
+
+  {% if predictions %}
+  <div class="summary-panel glass fade-up" style="animation-delay:.12s">
+    <div class="summary-grid">
+      <div class="summary-card">
+        <strong>Latest Scan</strong>
+        <span>{{ predictions[0].breed }}</span>
+      </div>
+      <div class="summary-card">
+        <strong>Latest Confidence</strong>
+        <span>{{ "%.1f"|format(predictions[0].confidence) }}%</span>
+      </div>
+      <div class="summary-card">
+        <strong>SVM Trace</strong>
+        <span>{{ predictions[0].svm_breed or 'Unavailable' }}</span>
+      </div>
+      <div class="summary-card">
+        <strong>k-NN Trace</strong>
+        <span>{{ predictions[0].knn_breed or 'Unavailable' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="history-grid" id="history-grid">
+    {% for p in predictions %}
+    <article class="history-card glass fade-up" data-id="{{ p.id }}" onclick="toggleHistoryCard(this)">
+      <div class="history-thumb">
+        {% if p.image_path %}
+          <img src="/static/uploads/{{ p.image_path }}" alt="{{ p.breed }}" onerror="this.parentElement.innerHTML='🐶'"/>
+        {% else %}
+          🐶
+        {% endif %}
+      </div>
+
+      <div class="history-top">
+        <div>
+          <div class="history-breed">{{ p.breed }}</div>
+          <div class="history-confidence">{{ "%.1f"|format(p.confidence) }}% confidence</div>
+          <span class="history-badge {{ 'mixed' if p.is_mixed else 'pure' }}">{{ 'Possible mixed breed' if p.is_mixed else 'Single-breed lead' }}</span>
+        </div>
+        <div class="history-time">{{ p.created_at }}</div>
+      </div>
+
+      <div class="history-models">
+        <div>SVM proxy: <b style="color:var(--text)">{{ p.svm_breed or '—' }}</b></div>
+        <div>k-NN proxy: <b style="color:var(--text)">{{ p.knn_breed or '—' }}</b></div>
+      </div>
+
+      <div class="history-actions">
+        <div class="expand-hint">Click card to expand saved details</div>
+        <button class="icon-btn" type="button" onclick="deleteHistoryItem(event, {{ p.id }})">Delete</button>
+      </div>
+
+      <div class="history-details">
+        <div class="details-grid">
+          <div class="detail-box">
+            <strong>Saved At</strong>
+            <span>{{ p.created_at }}</span>
+          </div>
+          <div class="detail-box">
+            <strong>Prediction Type</strong>
+            <span>{{ 'Mixed-breed possibility' if p.is_mixed else 'Single-breed lead' }}</span>
+          </div>
+          <div class="detail-box">
+            <strong>Primary Model Trace</strong>
+            <span>{{ p.svm_breed or '—' }}</span>
+          </div>
+          <div class="detail-box">
+            <strong>Neighbor Trace</strong>
+            <span>{{ p.knn_breed or '—' }}</span>
+          </div>
+        </div>
+
+        <div class="top3-list">
+          <strong>Saved Top-3 Breakdown</strong>
+          {% if p.top3 %}
+          <ul>
+            {% for item in p.top3 %}
+            <li><span>{{ item.breed }}</span><span>{{ "%.1f"|format(item.confidence) }}%</span></li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <div>No saved top-3 details for this scan.</div>
+          {% endif %}
+        </div>
+
+        {% if p.top3 and p.top3[0].care_tips %}
+        <div class="history-models">
+          <div><b style="color:var(--text)">Care note:</b> {{ p.top3[0].care_tips.temperament }}</div>
+          <div><b style="color:var(--text)">Exercise:</b> {{ p.top3[0].care_tips.exercise }}</div>
+          <div><b style="color:var(--text)">Fun fact:</b> {{ p.top3[0].care_tips.fun_fact }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="summary-panel glass fade-up">
+    <div class="empty-state">
+      <div class="empty-orb"></div>
+      <h3>No Saved Scans Yet</h3>
+      <p>Run at least one breed analysis and the new archive layout will start filling with larger, cleaner, easier-to-present cards.</p>
+      <a href="/identify" class="btn btn-primary">Start An Analysis</a>
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleHistoryCard(card) {
+  card.classList.toggle('is-open');
+}
+
+async function deleteHistoryItem(event, id) {
+  event.stopPropagation();
+  const ok = window.confirm('Delete this saved prediction from history?');
+  if (!ok) return;
+
+  const response = await fetch(`/api/history/${id}/delete`, { method: 'POST' });
+  const data = await response.json();
+  if (!response.ok || !data.success) {
+    window.alert(data.error || 'Could not delete this history item.');
+    return;
+  }
+
+  const card = document.querySelector(`.history-card[data-id="${id}"]`);
+  if (card) {
+    card.remove();
+  }
+  window.location.reload();
+}
+</script>
+{% endblock %}
